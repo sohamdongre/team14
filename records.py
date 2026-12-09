@@ -5,7 +5,7 @@ students = {
     'S003': ["Charu", "History", 3],
     'S004': ["Diya", "Economics", 3],
     'S005': ["Eshan", "Economics", 2],
-    'S006': ["Fiza", "History", 0]
+    'S006': ["Fiza", "History", 0],
     'S007': ['Pranav Biswas', 'Mathematics', 2],
     'S008': ['Eshan Das', 'Data Science', 3],
     'S009': ['Rupa Nair', 'Economics', 1],
