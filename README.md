@@ -1,6 +1,6 @@
-# [Project name]
+# A seat organizer for CampusEvents
 
-**Team [number]:** [one-line description of what you're building]
+**Team 14:** 
 
 ## Team
 
