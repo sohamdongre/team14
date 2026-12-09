@@ -1,11 +1,11 @@
-# Fictional records for 500 students, including their history at attending events. A new student has completed zero years of study at the university.
+# These are fictional records for 500 students, including their history at attending events. A new student has completed zero years of study at the university.
 students = {
-    "A": ["Asha", "Economics", 0],
-    "B": ["Bala", "Economics", 3],
-    "C": ["Charu", "History", 3],
-    "D": ["Diya", "Economics", 3],
-    "E": ["Eshan", "Economics", 2],
-    "F": ["Fiza", "History", 0]
+    'S001': ["Asha", "Economics", 0],
+    'S002': ["Bala", "Economics", 3],
+    'S003': ["Charu", "History", 3],
+    'S004': ["Diya", "Economics", 3],
+    'S005': ["Eshan", "Economics", 2],
+    'S006': ["Fiza", "History", 0]
     'S007': ['Pranav Biswas', 'Mathematics', 2],
     'S008': ['Eshan Das', 'Data Science', 3],
     'S009': ['Rupa Nair', 'Economics', 1],
@@ -502,14 +502,14 @@ students = {
     'S500': ['Uday Bose', 'Economics', 2],
 }
 
-# One outcome per prior booking. An empty list means no booking history.
+# This shows the history of attendance per booking for every student. An empty list means no booking history.
 history = {
-    'A': ['attended'],
-    'B': ['no_show', 'late_cancel'],
-    'C': ['early_cancel', 'attended'],
-    'D': ['excused'],
-    'E': ['late_cancel', 'early_cancel'],
-    'F': [],
+    'S001': ['attended'],
+    'S002': ['no_show', 'late_cancel'],
+    'S003': ['early_cancel', 'attended'],
+    'S004': ['excused'],
+    'S005': ['late_cancel', 'early_cancel'],
+    'S006': [],
     'S007': ['attended', 'attended'],
     'S008': [],
     'S009': ['attended', 'attended', 'attended', 'late_cancel'],
