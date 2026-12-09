@@ -40,7 +40,7 @@ def show_result(capacity, ids, quotas, method, draw, preferred, release, browser
 
 
 def main():
-    print("pleasebeseated: 1 = JPL, 2 = spare seats, 3 = zero seats")
+    print("pleasebeseated: 1 = JPL, 2 = spare seats, 3 = zero seats, 4 = 500-student tournament")
     choice = input().strip()
     # The optional browser sends the same inputs through these simple lines.
     if choice == "ROSTER":
@@ -60,16 +60,24 @@ def main():
         for count in range(number_of_quotas):
             department = input()
             quotas[department] = int(input())
+    elif choice == "4":
+        capacity = 120
+        ids = list(students)
+        preferred = ""
+        quotas = {"Economics": 25, "Data Science": 15}
+        method = "First come"
+        draw = []
+        release = False
     else:
         if choice not in ["1", "2", "3"]:
-            print("Run again and enter 1, 2 or 3.")
+            print("Run again and enter 1, 2, 3, or 4")
             return
         capacity = 4
         if choice == "2":
             capacity = 8
         elif choice == "3":
             capacity = 0
-        ids = list("BACDEF")
+        ids = ["S002", "S001", "S003", "S004", "S005", "S006"]
         preferred = ""
         quotas = {"Economics": 50}
         method = "First come"
