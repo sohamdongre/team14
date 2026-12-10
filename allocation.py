@@ -3,6 +3,9 @@ from validation import minimum_seats
 
 
 def allocate(ranked, capacity, quotas, release):
+    if not isinstance(capacity, int) or capacity < 0:
+        raise ValueError("Capacity must be a non-negative integer.")
+
     awards = {}
     held = 0
     report = {}
