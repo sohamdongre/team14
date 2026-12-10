@@ -7,7 +7,9 @@ def allocate(ranked, capacity, quotas, release):
         raise ValueError("Capacity must be a non-negative integer.")
     if len(ranked) != len(set(ranked)):
         raise ValueError("Duplicate student IDs are not allowed.")
-        
+    if any(student_id not in students for student_id in ranked):
+        raise KeyError("Student ID not found in records.")
+
     awards = {}
     held = 0
     report = {}
