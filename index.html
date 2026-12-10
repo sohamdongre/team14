@@ -2,1706 +2,1385 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pleasebeseated — Campus Event Seat Allocation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    /* Calm Muted Rosewood & Warm White Palette */
-    --bg-canvas: #faf8f8;
-    --bg-surface: #ffffff;
-    --bg-subtle: #f4eeef;
-    --primary-dark: #4f242c;
-    --primary-accent: #823d46;
-    --primary-hover: #6c3038;
-    --primary-soft: #9e5b64;
-    --primary-tint: #f7f1f2;
-    --border-light: #e7dcde;
-    --border-strong: #d2bfc3;
-    --text-main: #2c1e20;
-    --text-muted: #6e5d60;
-    --badge-quota-bg: #eaf3ee;
-    --badge-quota-fg: #265941;
-    --badge-open-bg: #f6ecee;
-    --badge-open-fg: #72323b;
-    --badge-wait-bg: #f1eff0;
-    --badge-wait-fg: #595052;
-    --danger-bg: #faecee;
-    --danger-fg: #8c2d39;
-    --warn-bg: #fbf4ea;
-    --warn-fg: #875724;
-    --radius-lg: 16px;
-    --radius-md: 11px;
-    --radius-sm: 8px;
-    --shadow-card: 0 8px 26px rgba(79, 36, 44, 0.06);
-    --shadow-win: 0 16px 40px rgba(79, 36, 44, 0.11);
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    background: var(--bg-canvas);
-    color: var(--text-main);
-    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow-x: hidden;
-    position: relative;
-  }
-
-  /* Static Fixed Ambient Animated Background */
-  .bg-ambient {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    background:
-      radial-gradient(circle at 14% 16%, rgba(130, 61, 70, 0.065) 0%, transparent 46%),
-      radial-gradient(circle at 86% 22%, rgba(158, 91, 100, 0.055) 0%, transparent 45%),
-      radial-gradient(circle at 50% 88%, rgba(108, 48, 56, 0.055) 0%, transparent 50%),
-      linear-gradient(160deg, #ffffff 0%, #faf6f7 52%, #ffffff 100%);
-  }
-
-  .bg-grid {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(130, 61, 70, 0.09) 1.2px, transparent 1.2px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.72) 22%, transparent 86%);
-    -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.72) 22%, transparent 86%);
-  }
-
-  .bg-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.19;
-    will-change: transform;
-  }
-
-  .bg-orb.orb-1 {
-    width: 420px;
-    height: 420px;
-    background: radial-gradient(circle, #b57780, #823d46);
-    top: -120px;
-    left: -95px;
-    animation: bgDriftA 20s ease-in-out infinite alternate;
-  }
-
-  .bg-orb.orb-2 {
-    width: 380px;
-    height: 380px;
-    background: radial-gradient(circle, #d6b1b6, #e6cdd0);
-    top: 24%;
-    right: -120px;
-    animation: bgDriftB 24s ease-in-out infinite alternate;
-  }
-
-  .bg-orb.orb-3 {
-    width: 360px;
-    height: 360px;
-    background: radial-gradient(circle, #a86c75, #cfa3a9);
-    bottom: -120px;
-    left: 24%;
-    animation: bgDriftC 22s ease-in-out infinite alternate;
-  }
-
-  .bg-shape {
-    position: absolute;
-    border: 1.5px solid rgba(130, 61, 70, 0.12);
-    background: rgba(255, 255, 255, 0.62);
-    backdrop-filter: blur(2px);
-    will-change: transform;
-  }
-
-  .bg-shape.shape-1 {
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
-    top: 18%;
-    left: 6%;
-    animation: floatShape 13s ease-in-out infinite alternate;
-  }
-
-  .bg-shape.shape-2 {
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    border-color: rgba(158, 91, 100, 0.18);
-    top: 64%;
-    right: 7%;
-    animation: floatShape 16s ease-in-out infinite alternate-reverse;
-  }
-
-  .bg-shape.shape-3 {
-    width: 90px;
-    height: 90px;
-    border-radius: 24px;
-    border-color: rgba(108, 48, 56, 0.12);
-    bottom: 12%;
-    left: 8%;
-    animation: floatShapeSlow 20s ease-in-out infinite alternate;
-  }
-
-  .bg-shape.shape-4 {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    border-color: rgba(130, 61, 70, 0.14);
-    top: 32%;
-    right: 14%;
-    animation: floatShapeSlow 15s ease-in-out infinite alternate-reverse;
-  }
-
-  @keyframes bgDriftA {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(60px, 44px) scale(1.1); }
-  }
-  @keyframes bgDriftB {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(-65px, 50px) scale(1.08); }
-  }
-  @keyframes bgDriftC {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(50px, -54px) scale(1.12); }
-  }
-  @keyframes floatShape {
-    0% { transform: translateY(0) rotate(0deg); }
-    100% { transform: translateY(-26px) rotate(20deg); }
-  }
-  @keyframes floatShapeSlow {
-    0% { transform: translate(0, 0) rotate(12deg); }
-    100% { transform: translate(18px, -20px) rotate(-16deg); }
-  }
-
-  /* Muted Rosewood Topbar */
-  .topbar {
-    background: linear-gradient(135deg, #4f242c 0%, #6d323b 52%, #823d46 100%);
-    color: #ffffff;
-    padding: 13px 5vw;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    box-shadow: 0 6px 22px rgba(79, 36, 44, 0.18);
-    overflow: hidden;
-  }
-
-  .topbar::before, .topbar::after {
-    content: "";
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    filter: blur(32px);
-    opacity: 0.2;
-    animation: floatOrb 8s ease-in-out infinite alternate;
-  }
-
-  .topbar::before {
-    width: 190px;
-    height: 190px;
-    background: #ffffff;
-    top: -95px;
-    left: 12%;
-  }
-
-  .topbar::after {
-    width: 210px;
-    height: 210px;
-    background: #e0bfc4;
-    bottom: -115px;
-    right: 10%;
-    animation-delay: -4s;
-  }
-
-  @keyframes floatOrb {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(22px, 12px) scale(1.12); }
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Custom Refined Brand Logo Mark */
-  .brand-logo {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: linear-gradient(145deg, #ffffff 0%, #f6edee 100%);
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.72);
-    box-shadow: 0 4px 12px rgba(40, 14, 19, 0.2);
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
-    flex-shrink: 0;
-  }
-
-  .brand-logo svg {
-    width: 28px;
-    height: 28px;
-    display: block;
-  }
-
-  .brand:hover .brand-logo {
-    transform: rotate(-5deg) scale(1.06);
-    box-shadow: 0 6px 16px rgba(40, 14, 19, 0.26);
-  }
-
-  .brand-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.15;
-  }
-
-  .brand-title {
-    font-size: 18.5px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-
-  .brand-sub {
-    font-size: 11px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.78);
-    letter-spacing: 0.02em;
-  }
-
-  .mode-pill {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .mode-pill::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
-    animation: pulseDot 2.2s infinite;
-  }
-
-  .mode-pill.offline::before {
-    background: #f5b7b1;
-    animation: none;
-  }
-
-  @keyframes pulseDot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(1.28); }
-  }
-
-  /* Window Tabs */
-  .window-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    background: rgba(48, 18, 24, 0.34);
-    backdrop-filter: blur(8px);
-    padding: 5px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    position: relative;
-    z-index: 1;
-  }
-
-  .win-tab {
-    background: transparent;
-    color: #efe0e2;
-    border: none;
-    padding: 7px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .win-tab:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.12);
-    transform: translateY(-1px);
-  }
-
-  .win-tab.active {
-    background: #ffffff;
-    color: var(--primary-accent);
-    box-shadow: 0 4px 12px rgba(40, 14, 19, 0.16);
-    transform: translateY(-1px);
-  }
-
-  .quick-help-btn {
-    background: #ffffff;
-    color: var(--primary-accent);
-    border: 1.5px solid rgba(255, 255, 255, 0.85);
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 4px 12px rgba(40, 14, 19, 0.14);
-    position: relative;
-    z-index: 1;
-    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.2s ease;
-  }
-
-  .quick-help-btn:hover {
-    background: var(--primary-tint);
-    color: var(--primary-hover);
-    transform: translateY(-2px) scale(1.02);
-  }
-
-  /* Workspace Shell */
-  .workspace {
-    max-width: 1160px;
-    width: 100%;
-    margin: 24px auto 52px;
-    padding: 0 18px;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-
-  .workspace.split-faq {
-    grid-template-columns: minmax(0, 1.55fr) minmax(310px, 0.95fr);
-    align-items: start;
-  }
-
-  @media (max-width: 920px) {
-    .workspace.split-faq {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* Window Frame */
-  .app-window {
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-    animation: windowPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    transition: box-shadow 0.35s ease, border-color 0.35s ease;
-  }
-
-  .app-window.hidden { display: none; }
-
-  .app-window.step-transitioning {
-    border-color: rgba(130, 61, 70, 0.45);
-    box-shadow: 0 14px 36px rgba(108, 48, 56, 0.12), 0 0 0 3px rgba(130, 61, 70, 0.1);
-  }
-
-  @keyframes windowPop {
-    from { opacity: 0; transform: translateY(10px) scale(0.99); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  .window-header {
-    background: linear-gradient(90deg, #faf5f6 0%, #ffffff 100%);
-    border-bottom: 1px solid var(--border-light);
-    padding: 12px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .window-dots {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    transition: transform 0.2s ease;
-  }
-  .dot:nth-child(1) { background: #823d46; }
-  .dot:nth-child(2) { background: #b57b83; }
-  .dot:nth-child(3) { background: #dec4c8; }
-  .app-window:hover .dot { transform: scale(1.12); }
-
-  .window-title {
-    font-size: 12.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--primary-accent);
-    margin-left: 6px;
-  }
-
-  .window-body {
-    padding: 24px;
-  }
-
-  /* Event Toolbar */
-  .event-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 18px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid var(--border-light);
-  }
-
-  .event-picker-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-
-  label.inline-label {
-    font-weight: 800;
-    font-size: 12px;
-    color: var(--primary-accent);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  input, select, textarea {
-    font: inherit;
-    color: var(--text-main);
-    background: #ffffff;
-    border: 1.5px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    padding: 9px 12px;
-    transition: border-color 0.18s, box-shadow 0.18s;
-  }
-
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--primary-accent);
-    box-shadow: 0 0 0 4px rgba(130, 61, 70, 0.12);
-  }
-
-  button {
-    font: inherit;
-    font-weight: 700;
-    border-radius: var(--radius-sm);
-    padding: 9px 15px;
-    cursor: pointer;
-    border: 1.5px solid var(--border-strong);
-    background: #ffffff;
-    color: var(--text-main);
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  button:hover:not(:disabled) {
-    background: var(--primary-tint);
-    border-color: var(--primary-accent);
-    transform: translateY(-1px);
-  }
-
-  button:active:not(:disabled) {
-    transform: translateY(0) scale(0.98);
-  }
-
-  button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #823d46 0%, #6c3038 100%);
-    color: #ffffff;
-    border: none;
-    box-shadow: 0 4px 12px rgba(108, 48, 56, 0.22);
-  }
-
-  .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #6c3038 0%, #58262d 100%);
-    box-shadow: 0 6px 16px rgba(88, 38, 45, 0.28);
-    transform: translateY(-2px);
-  }
-
-  .btn-sm {
-    padding: 6px 11px;
-    font-size: 13px;
-  }
-
-  /* Slim Non-Interactive Step Progress Header */
-  .step-meta-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-size: 12.5px;
-    font-weight: 800;
-    color: var(--primary-accent);
-    letter-spacing: 0.02em;
-  }
-
-  .step-progress-track {
-    width: 100%;
-    height: 6px;
-    background: var(--primary-tint);
-    border-radius: 99px;
-    overflow: hidden;
-    margin-bottom: 22px;
-    border: 1px solid var(--border-light);
-  }
-
-  .step-progress-fill {
-    height: 100%;
-    width: 25%;
-    background: linear-gradient(90deg, #5c2730, #823d46, #a6626b);
-    background-size: 200% 100%;
-    border-radius: 99px;
-    transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-    animation: progressShimmer 3.2s linear infinite;
-  }
-
-  @keyframes progressShimmer {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 200% 50%; }
-  }
-
-  /* 3D Perspective Stage & Directional Step Window Animations */
-  .step-stage {
-    position: relative;
-    perspective: 1100px;
-    overflow: hidden;
-    min-height: 260px;
-  }
-
-  .step-panel {
-    display: none;
-    transform-origin: center center;
-    backface-visibility: hidden;
-  }
-
-  .step-panel.active { display: block; }
-
-  .step-panel.anim-enter-next {
-    display: block;
-    animation: stepWindowInNext 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .step-panel.anim-enter-prev {
-    display: block;
-    animation: stepWindowInPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .step-panel.anim-exit-next {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    pointer-events: none;
-    animation: stepWindowOutNext 0.26s cubic-bezier(0.4, 0, 1, 1) both;
-  }
-  .step-panel.anim-exit-prev {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    pointer-events: none;
-    animation: stepWindowOutPrev 0.26s cubic-bezier(0.4, 0, 1, 1) both;
-  }
-
-  @keyframes stepWindowInNext {
-    0% { opacity: 0; transform: translateX(46px) scale(0.96) rotateY(-5deg); filter: blur(4px); }
-    100% { opacity: 1; transform: translateX(0) scale(1) rotateY(0deg); filter: blur(0); }
-  }
-  @keyframes stepWindowInPrev {
-    0% { opacity: 0; transform: translateX(-46px) scale(0.96) rotateY(5deg); filter: blur(4px); }
-    100% { opacity: 1; transform: translateX(0) scale(1) rotateY(0deg); filter: blur(0); }
-  }
-  @keyframes stepWindowOutNext {
-    0% { opacity: 1; transform: translateX(0) scale(1) rotateY(0deg); }
-    100% { opacity: 0; transform: translateX(-42px) scale(0.96) rotateY(4deg); filter: blur(3px); }
-  }
-  @keyframes stepWindowOutPrev {
-    0% { opacity: 1; transform: translateX(0) scale(1) rotateY(0deg); }
-    100% { opacity: 0; transform: translateX(42px) scale(0.96) rotateY(-4deg); filter: blur(3px); }
-  }
-
-  .step-title {
-    font-size: 21px;
-    font-weight: 800;
-    margin: 0 0 6px;
-    color: var(--primary-dark);
-  }
-
-  .step-desc {
-    color: var(--text-muted);
-    margin: 0 0 20px;
-    font-size: 14px;
-  }
-
-  /* Forms & Callouts */
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-    margin-bottom: 18px;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .field label {
-    font-weight: 700;
-    font-size: 13px;
-  }
-
-  .field-hint {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  .callout {
-    background: linear-gradient(135deg, #faf5f6 0%, #ffffff 100%);
-    border-left: 4px solid var(--primary-accent);
-    padding: 13px 16px;
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    font-size: 13.5px;
-    margin: 14px 0;
-    box-shadow: 0 2px 8px rgba(79, 36, 44, 0.04);
-  }
-
-  .callout strong { color: var(--primary-dark); }
-
-  /* Lottery Chips */
-  .lottery-box {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: #fcf9fa;
-    border: 1.5px solid var(--border-light);
-    border-radius: var(--radius-md);
-    padding: 12px 15px;
-    margin-top: 12px;
-  }
-
-  .lottery-chips-row {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-    margin-top: 4px;
-  }
-
-  .lottery-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 3px 8px;
-    border-radius: 7px;
-    background: linear-gradient(135deg, #823d46, #6c3038);
-    color: #ffffff;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 800;
-    font-size: 12px;
-    box-shadow: 0 2px 5px rgba(79, 36, 44, 0.2);
-  }
-
-  .lottery-chip.more-chip {
-    background: var(--primary-tint);
-    color: var(--primary-accent);
-    border: 1px solid var(--border-strong);
-    box-shadow: none;
-  }
-
-  .lottery-chip.shuffling {
-    animation: flipChip 0.32s ease-in-out infinite alternate;
-    background: linear-gradient(135deg, #5c2730, #9e5b64);
-  }
-
-  @keyframes flipChip {
-    0% { transform: translateY(0) rotateX(0deg) scale(1); }
-    100% { transform: translateY(-4px) rotateX(180deg) scale(1.1); }
-  }
-
-  /* Capacity Visualizer */
-  .cap-visualizer {
-    background: #fcf9fa;
-    border: 1.5px solid var(--border-light);
-    border-radius: var(--radius-md);
-    padding: 15px 17px;
-    margin: 16px 0;
-  }
-
-  .cap-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .cap-bar-track {
-    height: 26px;
-    background: #f4eeef;
-    border-radius: 8px;
-    overflow: hidden;
-    display: flex;
-    border: 1.5px solid var(--border-strong);
-  }
-
-  .cap-seg {
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11.5px;
-    font-weight: 800;
-    color: #ffffff;
-    transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-    overflow: hidden;
-    white-space: nowrap;
-    padding: 0 6px;
-  }
-
-  .cap-seg.open-pool {
-    background: repeating-linear-gradient(45deg, #ffffff, #ffffff 9px, #f2e8ea 9px, #f2e8ea 18px);
-    color: var(--primary-dark);
-  }
-
-  .cap-seg.overflow {
-    background: linear-gradient(90deg, #6e2731, #8c2d39);
-    width: 100% !important;
-    animation: pulseOverflow 1.2s ease-in-out infinite alternate;
-  }
-
-  @keyframes pulseOverflow {
-    from { box-shadow: inset 0 0 0 rgba(255,255,255,0); }
-    to { box-shadow: inset 0 0 14px rgba(255,255,255,0.4); }
-  }
-
-  /* Quota Rows */
-  .quota-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .quota-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    background: #fcf9fa;
-    padding: 11px 14px;
-    border-radius: var(--radius-md);
-    border: 1.5px solid var(--border-light);
-    animation: popChip 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  @keyframes popChip {
-    from { opacity: 0; transform: scale(0.9) translateY(4px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .quota-calc-pill {
-    font-size: 13px;
-    font-weight: 800;
-    background: var(--primary-tint);
-    color: var(--primary-accent);
-    padding: 5px 12px;
-    border-radius: 99px;
-    border: 1px solid var(--border-strong);
-  }
-
-  /* Google / Microsoft Forms Importer (UI Input Helper) */
-  .importer-card {
-    background: linear-gradient(180deg, #fbf7f8 0%, #ffffff 100%);
-    border: 1.5px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    margin-bottom: 18px;
-  }
-
-  .importer-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .importer-title {
-    font-size: 14.5px;
-    font-weight: 800;
-    color: var(--primary-dark);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .imp-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-
-  .imp-tab {
-    padding: 6px 12px;
-    font-size: 12.5px;
-    border-radius: 8px;
-    border: 1.5px solid var(--border-light);
-    background: #ffffff;
-    color: var(--text-muted);
-  }
-
-  .imp-tab.active {
-    background: var(--primary-accent);
-    color: #ffffff;
-    border-color: var(--primary-accent);
-  }
-
-  .imp-pane { display: none; }
-  .imp-pane.active { display: block; }
-
-  .drop-zone {
-    border: 2px dashed var(--border-strong);
-    border-radius: var(--radius-md);
-    padding: 20px;
-    text-align: center;
-    background: #ffffff;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .drop-zone:hover, .drop-zone.dragover {
-    border-color: var(--primary-accent);
-    background: var(--primary-tint);
-  }
-
-  .imp-preview {
-    margin-top: 14px;
-    padding: 13px;
-    border-radius: var(--radius-sm);
-    background: #fcf9fa;
-    border: 1px solid var(--border-light);
-    display: none;
-  }
-
-  .imp-preview.show { display: block; }
-
-  .imp-controls-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    margin: 10px 0;
-  }
-
-  .imp-warnings {
-    font-size: 12.5px;
-    color: var(--warn-fg);
-    background: var(--warn-bg);
-    padding: 8px 11px;
-    border-radius: var(--radius-sm);
-    margin: 8px 0;
-    display: none;
-  }
-
-  .imp-warnings.show { display: block; }
-
-  /* Roster & Queue */
-  .roster-filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 10px;
-    background: #fcf9fa;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-light);
-  }
-
-  .roster-filter-bar input {
-    flex: 1 1 200px;
-    padding: 7px 11px;
-    font-size: 13.5px;
-  }
-
-  .roster-filter-bar select {
-    flex: 0 1 190px;
-    padding: 7px 10px;
-    font-size: 13.5px;
-  }
-
-  .roster-meta {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-muted);
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .roster-tray {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
-    max-height: 290px;
-    overflow-y: auto;
-    padding: 4px 4px 6px 2px;
-  }
-
-  .student-card {
-    border: 1.5px solid var(--border-light);
-    background: #ffffff;
-    border-radius: var(--radius-md);
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    user-select: none;
-  }
-
-  .student-card:hover {
-    border-color: var(--primary-accent);
-    transform: translateY(-2px);
-    box-shadow: 0 5px 14px rgba(79, 36, 44, 0.08);
-  }
-
-  .student-card.selected {
-    background: linear-gradient(135deg, #f9f2f3 0%, #ffffff 100%);
-    border-color: var(--primary-accent);
-    box-shadow: 0 4px 10px rgba(79, 36, 44, 0.1);
-  }
-
-  .stu-left {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-  }
-
-  .stu-id-badge {
-    min-width: 40px;
-    height: 30px;
-    padding: 0 6px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #823d46, #6c3038);
-    color: #ffffff;
-    font-weight: 800;
-    display: grid;
-    place-items: center;
-    font-size: 11.5px;
-    flex-shrink: 0;
-  }
-
-  /* Harmonious Muted Department Colors */
-  .stu-id-badge.dept-0 { background: linear-gradient(135deg, #823d46, #692e36); }
-  .stu-id-badge.dept-1 { background: linear-gradient(135deg, #6a4149, #523037); }
-  .stu-id-badge.dept-2 { background: linear-gradient(135deg, #a66e74, #87555b); }
-  .stu-id-badge.dept-3 { background: linear-gradient(135deg, #9a5b63, #7c444c); }
-  .stu-id-badge.dept-4 { background: linear-gradient(135deg, #7d525a, #613c43); }
-  .stu-id-badge.dept-5 { background: linear-gradient(135deg, #5a3942, #442a31); }
-  .stu-id-badge.dept-6 { background: linear-gradient(135deg, #8f626a, #714b52); }
-  .stu-id-badge.dept-7 { background: linear-gradient(135deg, #64454c, #4c3339); }
-
-  .stu-info { min-width: 0; }
-  .stu-name {
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .stu-meta {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .stu-check {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 1.5px solid var(--border-strong);
-    display: grid;
-    place-items: center;
-    font-size: 12px;
-    font-weight: 800;
-    color: transparent;
-    flex-shrink: 0;
-  }
-
-  .student-card.selected .stu-check {
-    background: var(--primary-accent);
-    border-color: var(--primary-accent);
-    color: #ffffff;
-  }
-
-  .pagination-row {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text-muted);
-  }
-
-  .queue-box {
-    background: #fcf9fa;
-    border: 1.5px solid var(--border-light);
-    border-radius: var(--radius-md);
-    padding: 12px 14px;
-    margin-bottom: 14px;
-  }
-
-  .queue-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    max-height: 150px;
-    overflow-y: auto;
-    margin-top: 8px;
-  }
-
-  .queue-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #ffffff;
-    border: 1.5px solid var(--border-strong);
-    border-radius: 99px;
-    padding: 4px 10px 4px 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    animation: popChip 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .queue-num {
-    background: var(--primary-accent);
-    color: #ffffff;
-    font-size: 10.5px;
-    padding: 1px 6px;
-    border-radius: 99px;
-  }
-
-  .queue-remove {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    padding: 0 2px;
-    font-size: 15px;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .queue-remove:hover { color: var(--danger-fg); background: transparent; transform: none; }
-
-  /* Step Footer Navigation */
-  .step-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: 22px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border-light);
-  }
-
-  /* Results KPI & Audit Table */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
-  .kpi-card {
-    background: #fcf9fa;
-    border: 1.5px solid var(--border-light);
-    border-top: 4px solid var(--primary-accent);
-    border-radius: var(--radius-md);
-    padding: 14px 16px;
-  }
-
-  .kpi-card.kpi-green { border-top-color: #2f7254; }
-  .kpi-card.kpi-amber { border-top-color: #9e6b3b; }
-  .kpi-card.kpi-muted { border-top-color: #8c7b7e; }
-
-  .kpi-label {
-    font-size: 11.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
-  }
-
-  .kpi-value {
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--primary-dark);
-    margin-top: 4px;
-  }
-
-  .quota-cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
-  .q-result-card {
-    background: #ffffff;
-    border: 1.5px solid var(--border-light);
-    border-radius: var(--radius-md);
-    padding: 12px 14px;
-  }
-
-  .q-card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-weight: 800;
-    font-size: 13.5px;
-  }
-
-  .q-mini-track {
-    height: 8px;
-    background: var(--primary-tint);
-    border-radius: 99px;
-    overflow: hidden;
-    margin-bottom: 6px;
-  }
-
-  .q-mini-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #6c3038, #9e5b64);
-    border-radius: 99px;
-    transition: width 0.5s ease;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 9px;
-    border-radius: 99px;
-    font-size: 11.5px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-
-  .pill-quota { background: var(--badge-quota-bg); color: var(--badge-quota-fg); }
-  .pill-open { background: var(--badge-open-bg); color: var(--badge-open-fg); }
-  .pill-wait { background: var(--badge-wait-bg); color: var(--badge-wait-fg); }
-  .pill-warn { background: var(--warn-bg); color: var(--warn-fg); }
-
-  .table-wrap {
-    overflow-x: auto;
-    border: 1.5px solid var(--border-light);
-    border-radius: var(--radius-md);
-    background: #ffffff;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13.5px;
-  }
-
-  th {
-    background: #faf5f6;
-    color: var(--primary-dark);
-    font-weight: 800;
-    text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1.5px solid var(--border-light);
-    white-space: nowrap;
-  }
-
-  td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #f2eaec;
-    vertical-align: middle;
-  }
-
-  tr:last-child td { border-bottom: none; }
-
-  tr.row-animate {
-    animation: rowFade 0.28s ease both;
-  }
-
-  @keyframes rowFade {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .error-banner {
-    background: var(--danger-bg);
-    color: var(--danger-fg);
-    border: 1.5px solid #e2b9bf;
-    border-radius: var(--radius-sm);
-    padding: 11px 14px;
-    font-weight: 700;
-    font-size: 13.5px;
-    margin-bottom: 14px;
-    display: none;
-  }
-  .error-banner.show { display: block; }
-
-  /* FAQ Accordion */
-  .faq-cats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 12px 0 16px;
-  }
-
-  .faq-cat-btn {
-    padding: 5px 11px;
-    font-size: 12px;
-    border-radius: 99px;
-    background: #ffffff;
-    color: var(--text-muted);
-    border: 1.5px solid var(--border-light);
-  }
-
-  .faq-cat-btn.active {
-    background: var(--primary-accent);
-    color: #ffffff;
-    border-color: var(--primary-accent);
-  }
-
-  .faq-item {
-    border: 1.5px solid var(--border-light);
-    border-radius: var(--radius-md);
-    margin-bottom: 10px;
-    background: #ffffff;
-    overflow: hidden;
-  }
-
-  .faq-q {
-    width: 100%;
-    text-align: left;
-    border: none;
-    background: #fcf9fa;
-    padding: 12px 15px;
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--primary-dark);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    border-radius: 0;
-  }
-
-  .faq-q:hover { background: var(--primary-tint); transform: none; }
-
-  .faq-a {
-    padding: 0 15px;
-    max-height: 0;
-    overflow: hidden;
-    font-size: 13.5px;
-    color: var(--text-muted);
-    transition: max-height 0.28s ease, padding 0.28s ease;
-  }
-
-  .faq-item.open .faq-a {
-    padding: 12px 15px 14px;
-    max-height: 400px;
-    border-top: 1px solid var(--border-light);
-  }
-
-  .faq-chev {
-    transition: transform 0.22s ease;
-    font-size: 12px;
-  }
-
-  .faq-item.open .faq-chev { transform: rotate(180deg); }
-
-  /* Toast Notification */
-  .toast {
-    position: fixed;
-    bottom: 22px;
-    right: 22px;
-    background: var(--primary-dark);
-    color: #ffffff;
-    padding: 11px 16px;
-    border-radius: var(--radius-md);
-    font-size: 13.5px;
-    font-weight: 700;
-    box-shadow: var(--shadow-win);
-    opacity: 0;
-    transform: translateY(16px);
-    pointer-events: none;
-    transition: all 0.25s ease;
-    z-index: 90;
-  }
-  .toast.show { opacity: 1; transform: translateY(0); }
-
-  /* Subtle Confetti Canvas */
-  #confetti-canvas {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 100;
-  }
+:root {
+  --bg-top: #fdf9f7;
+  --bg-mid: #f5ecea;
+  --bg-bot: #f9f2ec;
+
+  --ink: #2a181d;
+  --ink-soft: #644b52;
+  --ink-muted: #8c7279;
+
+  --rose: #7d2e3b;
+  --rose-deep: #561d28;
+  --rose-bright: #983c4c;
+  --rose-tint: rgba(125, 46, 59, 0.08);
+  --rose-border: rgba(125, 46, 59, 0.16);
+
+  --champagne: #c5a27d;
+  --champagne-soft: rgba(197, 162, 125, 0.18);
+
+  --teal: #2e6d73;
+  --teal-soft: rgba(46, 109, 115, 0.11);
+  --amber: #a86420;
+  --amber-soft: rgba(168, 100, 32, 0.12);
+  --ok: #266e4e;
+  --ok-soft: rgba(38, 110, 78, 0.11);
+  --danger: #a22d36;
+  --danger-soft: rgba(162, 45, 54, 0.10);
+
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.80);
+  --glass-edge: rgba(255, 255, 255, 0.90);
+  --shadow-card: 0 20px 48px rgba(79, 36, 44, 0.08), 0 4px 14px rgba(79, 36, 44, 0.04);
+  --shadow-sm: 0 6px 18px rgba(79, 36, 44, 0.06);
+
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: linear-gradient(150deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Slim Custom Scrollbar */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: rgba(125, 46, 59, 0.04); }
+::-webkit-scrollbar-thumb {
+  background: rgba(125, 46, 59, 0.24);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(125, 46, 59, 0.42); background-clip: content-box; }
+
+/* Ambient Porcelain & Pastel Aurora Backdrop + 18 Campus Event Doodles */
+.bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bg-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(125, 46, 59, 0.075) 1px, transparent 1px);
+  background-size: 26px 26px;
+  opacity: 0.7;
+}
+.bg-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.48;
+  animation: auroraDrift 24s ease-in-out infinite alternate;
+}
+.aurora.a1 { width: 540px; height: 540px; top: -160px; left: -120px; background: #f3cdd2; }
+.aurora.a2 { width: 480px; height: 480px; top: 30%; right: -140px; background: #f5dfca; animation-delay: -8s; }
+.aurora.a3 { width: 560px; height: 560px; bottom: -190px; left: 26%; background: #ebd3dd; animation-delay: -15s; }
+@keyframes auroraDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(28px, -22px) scale(1.06); }
+  100% { transform: translate(-22px, 26px) scale(0.97); }
+}
+
+.doodle-layer { position: absolute; inset: 0; }
+.doodle {
+  position: absolute;
+  color: rgba(125, 46, 59, 0.14);
+  animation: doodleFloat var(--dur, 10s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+.doodle.gold { color: rgba(176, 134, 86, 0.19); }
+.doodle.teal { color: rgba(46, 109, 115, 0.14); }
+@keyframes doodleFloat {
+  0% { transform: translateY(0px) rotate(var(--r0, -4deg)); }
+  100% { transform: translateY(-11px) rotate(var(--r1, 4deg)); }
+}
+
+/* Main Shell */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px 22px 72px;
+}
+
+/* Floating Frosted Topbar */
+.topbar {
+  position: sticky;
+  top: 12px;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--rose-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card), inset 0 1px 0 var(--glass-edge);
+}
+.offline-banner[hidden] { display: none; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, var(--rose-bright), var(--rose-deep));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 18px rgba(86, 29, 40, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(.34,1.56,.64,1);
+}
+.brand:hover .brand-emblem { transform: scale(1.06) rotate(-3deg); }
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--rose-deep);
+  line-height: 1.05;
+}
+.brand-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rose-border);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink-soft);
+}
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+.status-pill.online { border-color: rgba(38, 110, 78, 0.28); color: var(--ok); background: var(--ok-soft); }
+.status-pill.online .status-dot {
+  background: var(--ok);
+  animation: breatheDot 2.2s infinite;
+}
+.status-pill.offline { border-color: rgba(162, 45, 54, 0.28); color: var(--danger); background: var(--danger-soft); }
+.status-pill.offline .status-dot { background: var(--danger); }
+@keyframes breatheDot {
+  0% { box-shadow: 0 0 0 0 rgba(38, 110, 78, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(38, 110, 78, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(38, 110, 78, 0); }
+}
+
+.top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-switch {
+  display: inline-flex;
+  background: rgba(125, 46, 59, 0.07);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(125, 46, 59, 0.13);
+}
+.view-switch button {
+  border: none;
+  background: transparent;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.81rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.view-switch button.active {
+  background: #fff;
+  color: var(--rose-deep);
+  box-shadow: 0 2px 8px rgba(79, 36, 44, 0.12);
+}
+
+/* Form Controls & Buttons */
+select, input[type="text"], input[type="number"], input[type="datetime-local"], textarea {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(125, 46, 59, 0.20);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23561d28' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+select:focus, input:focus, textarea:focus {
+  border-color: var(--rose);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(125, 46, 59, 0.12);
+}
+input:disabled, select:disabled { opacity: 0.52; cursor: not-allowed; }
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.86rem;
+  padding: 9px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(125, 46, 59, 0.20);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-edge);
+  transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.btn:hover:not(:disabled) {
+  background: #fff;
+  border-color: rgba(125, 46, 59, 0.34);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(79, 36, 44, 0.10);
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--rose-bright), var(--rose-deep));
+  color: #fff;
+  border-color: var(--rose-deep);
+  box-shadow: 0 10px 24px rgba(86, 29, 40, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -120%;
+  width: 65%; height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(246, 224, 192, 0.34), transparent);
+  transition: left 0.55s ease;
+}
+.btn-primary:hover:not(:disabled)::after { left: 140%; }
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a74254, var(--rose-deep));
+  border-color: var(--rose-deep);
+  color: #fff;
+}
+
+.btn-champagne {
+  background: linear-gradient(135deg, rgba(255,255,255,0.88), rgba(243, 228, 206, 0.72));
+  border-color: rgba(197, 162, 125, 0.55);
+  color: #5f4222;
+}
+.btn-soft {
+  background: var(--rose-tint);
+  border-color: rgba(125, 46, 59, 0.16);
+  color: var(--rose-deep);
+  box-shadow: none;
+}
+.btn-soft:hover:not(:disabled) { background: rgba(125, 46, 59, 0.14); }
+.btn-sm { padding: 6px 12px; font-size: 0.79rem; border-radius: 10px; }
+.btn-pin.pinned { background: var(--rose-deep); color: #fff; border-color: var(--rose-deep); }
+
+/* Offline Banner */
+.offline-banner {
+  margin-top: 16px;
+  padding: 15px 20px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 246, 246, 0.80);
+  backdrop-filter: blur(18px);
+  border: 1px dashed rgba(162, 45, 54, 0.42);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.offline-left { display: flex; align-items: center; gap: 14px; }
+.offline-banner code {
+  font-family: var(--font-mono);
+  background: rgba(162, 45, 54, 0.10);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.81rem;
+}
+
+/* Workspace Layout */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 18px;
+  align-items: start;
+}
+.workspace-grid.split {
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+}
+@media (max-width: 960px) {
+  .workspace-grid.split { grid-template-columns: 1fr; }
+}
+
+/* Step Progress Ribbon (Read-Only Sequential Indicator) */
+.progress-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  margin-bottom: 16px;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--rose-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-edge);
+}
+.step-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+.crumb .c-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem; font-weight: 700;
+  background: rgba(125, 46, 59, 0.08);
+  color: var(--ink-soft);
+}
+.crumb.done { color: var(--ok); }
+.crumb.done .c-num { background: var(--ok-soft); color: var(--ok); }
+.crumb.current {
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--rose-deep);
+  font-weight: 700;
+  border: 1px solid rgba(125, 46, 59, 0.18);
+  box-shadow: 0 3px 10px rgba(79, 36, 44, 0.06);
+}
+.crumb.current .c-num { background: var(--rose-deep); color: #fff; }
+
+.progress-track {
+  width: 150px;
+  height: 7px;
+  background: rgba(125, 46, 59, 0.10);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 25%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--rose-deep), var(--rose-bright), var(--champagne));
+  transition: width 0.42s cubic-bezier(.34,1.4,.64,1);
+}
+
+/* Frosted Glass Cards & Perforated Ticket Divider */
+.glass-card {
+  position: relative;
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--rose-border);
+  border-radius: var(--radius-xl);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-card), inset 0 1px 0 var(--glass-edge);
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.step-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--champagne-soft);
+  border: 1px solid rgba(197, 162, 125, 0.42);
+  color: #6b4b25;
+  margin-bottom: 6px;
+}
+.card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--rose-deep);
+  line-height: 1.18;
+}
+.card-sub {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.ticket-divider {
+  position: relative;
+  height: 1px;
+  border-top: 1.5px dashed rgba(125, 46, 59, 0.20);
+  margin: 20px -28px;
+}
+.ticket-divider::before, .ticket-divider::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  background: var(--bg-mid);
+  border: 1px solid var(--rose-border);
+}
+.ticket-divider::before { left: -9px; }
+.ticket-divider::after { right: -9px; }
+
+/* Sequential 3D Step Stage */
+.step-stage { perspective: 1300px; }
+.step-window { display: none; transform-origin: center top; }
+.step-window.active { display: block; }
+.step-window.enter-next { animation: stepNext 0.44s cubic-bezier(.22, 1.12, .36, 1) forwards; }
+.step-window.enter-prev { animation: stepPrev 0.44s cubic-bezier(.22, 1.12, .36, 1) forwards; }
+@keyframes stepNext {
+  0% { opacity: 0; transform: translateX(40px) rotateY(-4deg) scale(0.98); filter: blur(3px); }
+  100% { opacity: 1; transform: translateX(0) rotateY(0) scale(1); filter: blur(0); }
+}
+@keyframes stepPrev {
+  0% { opacity: 0; transform: translateX(-40px) rotateY(4deg) scale(0.98); filter: blur(3px); }
+  100% { opacity: 1; transform: translateX(0) rotateY(0) scale(1); filter: blur(0); }
+}
+
+/* Form Layout */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 600; font-size: 0.85rem; color: var(--rose-deep); }
+.field-hint { font-size: 0.77rem; color: var(--ink-muted); }
+
+/* Tactile Tie-Breaker Choice Cards */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 620px) { .choice-grid { grid-template-columns: 1fr; } }
+.choice-card {
+  padding: 15px 16px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.70);
+  border: 1px solid rgba(125, 46, 59, 0.16);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: inset 0 1px 0 var(--glass-edge);
+}
+.choice-card:hover { transform: translateY(-1px); border-color: rgba(125, 46, 59, 0.35); background: rgba(255,255,255,0.88); }
+.choice-card.selected {
+  background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(246, 232, 214, 0.50));
+  border: 1.5px solid var(--rose);
+  box-shadow: 0 10px 24px rgba(125, 46, 59, 0.10), inset 0 1px 0 #fff;
+}
+.choice-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 700; font-size: 0.92rem; color: var(--rose-deep); margin-bottom: 4px;
+}
+.choice-radio {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid rgba(125, 46, 59, 0.35);
+  display: grid; place-items: center;
+}
+.choice-card.selected .choice-radio { border-color: var(--rose-deep); background: var(--rose-deep); }
+.choice-card.selected .choice-radio::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.choice-card p { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+
+/* Saved Lottery Order Box */
+.lottery-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px dashed rgba(125, 46, 59, 0.28);
+}
+.lottery-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.draw-chip {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(125, 46, 59, 0.18);
+  color: var(--rose-deep);
+}
+.draw-chip.flip { animation: chipFlip 0.42s ease; }
+@keyframes chipFlip {
+  0% { transform: rotateX(0deg) scale(1); }
+  50% { transform: rotateX(90deg) scale(0.9); background: var(--champagne-soft); }
+  100% { transform: rotateX(0deg) scale(1); }
+}
+
+.rule-note {
+  margin-top: 16px;
+  padding: 12px 15px;
+  border-radius: var(--radius-md);
+  background: rgba(246, 232, 214, 0.42);
+  border: 1px solid rgba(197, 162, 125, 0.42);
+  font-size: 0.82rem;
+  color: #5f4222;
+}
+
+/* Step 2: Capacity Preview & Quotas */
+.cap-panel {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.70);
+  border: 1px solid var(--rose-border);
+  margin-bottom: 16px;
+  box-shadow: inset 0 1px 0 var(--glass-edge);
+}
+.cap-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+}
+.cap-bar {
+  display: flex;
+  height: 22px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(46, 109, 115, 0.08),
+    rgba(46, 109, 115, 0.08) 8px,
+    rgba(255, 255, 255, 0.78) 8px,
+    rgba(255, 255, 255, 0.78) 16px
+  );
+  border: 1px solid rgba(125, 46, 59, 0.22);
+}
+.cap-bar.overflow { border-color: var(--danger); animation: shake 0.36s ease; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.cap-seg {
+  height: 100%;
+  transition: width 0.34s cubic-bezier(.34,1.3,.64,1);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.69rem; font-family: var(--font-mono); font-weight: 700;
+  overflow: hidden; white-space: nowrap;
+}
+.cap-legend { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 10px; font-size: 0.78rem; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-soft); }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+.quota-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.quota-row {
+  display: grid;
+  grid-template-columns: 1.6fr 110px auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--rose-border);
+  animation: fadeUp 0.25s ease;
+}
+@media (max-width: 620px) { .quota-row { grid-template-columns: 1fr 1fr; } }
+@keyframes fadeUp {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.seat-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem; font-weight: 700;
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--rose-tint); color: var(--rose-deep);
+  text-align: center;
+}
+
+/* Minimal-Stroke Spot Illustration Empty States */
+.empty-spot {
+  text-align: center;
+  padding: 24px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed rgba(125, 46, 59, 0.24);
+  background: rgba(255, 255, 255, 0.44);
+  color: var(--ink-soft);
+}
+.empty-spot svg { color: var(--rose); opacity: 0.72; margin-bottom: 6px; }
+.empty-spot strong { display: block; color: var(--rose-deep); font-size: 0.93rem; }
+.empty-spot span { font-size: 0.8rem; }
+
+/* Step 3: Google/Microsoft Forms Importer + Paginated Roster */
+.importer-box {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid var(--rose-border);
+  margin-bottom: 18px;
+  box-shadow: inset 0 1px 0 var(--glass-edge);
+}
+.imp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.imp-tab {
+  border: 1px solid rgba(125, 46, 59, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.8rem;
+  color: var(--ink-soft); cursor: pointer;
+  transition: all 0.18s ease;
+}
+.imp-tab.active { background: var(--rose-deep); color: #fff; border-color: var(--rose-deep); }
+.dropzone {
+  padding: 18px;
+  text-align: center;
+  border: 1.5px dashed rgba(125, 46, 59, 0.30);
+  border-radius: var(--radius-md);
+  background: rgba(253, 249, 247, 0.72);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.dropzone:hover, .dropzone.dragover {
+  background: rgba(246, 232, 214, 0.38);
+  border-color: var(--rose);
+}
+.imp-preview {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--rose-border);
+}
+.imp-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+  padding: 3px 10px; border-radius: 999px;
+}
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.warn { background: var(--amber-soft); color: var(--amber); }
+.pill.bad { background: var(--danger-soft); color: var(--danger); }
+.pill.info { background: var(--teal-soft); color: var(--teal); }
+
+.roster-toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;
+}
+.roster-toolbar input { flex: 1 1 200px; }
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 8px;
+  max-height: 288px;
+  overflow-y: auto;
+  padding: 3px;
+}
+.student-card {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(125, 46, 59, 0.14);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.student-card:hover { transform: translateY(-1px); border-color: rgba(125, 46, 59, 0.36); background: #fff; }
+.student-card.queued {
+  background: linear-gradient(135deg, rgba(125, 46, 59, 0.09), rgba(246, 232, 214, 0.42));
+  border-color: var(--rose);
+}
+.sc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.sc-id { font-family: var(--font-mono); font-size: 0.73rem; font-weight: 700; color: var(--rose-deep); }
+.sc-order {
+  font-family: var(--font-mono); font-size: 0.67rem; font-weight: 700;
+  padding: 1px 6px; border-radius: 999px;
+  background: var(--rose-deep); color: #fff;
+}
+.sc-name { font-weight: 600; font-size: 0.85rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dept-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.71rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px;
+  width: fit-content;
+}
+.dept-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+.pagination {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 10px; font-size: 0.8rem; color: var(--ink-soft);
+}
+
+.queue-tray {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--rose-border);
+}
+.queue-chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  max-height: 118px; overflow-y: auto;
+  margin-top: 8px;
+}
+.q-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 0.73rem; font-weight: 600;
+  padding: 4px 9px; border-radius: 999px;
+  background: #fff; border: 1px solid rgba(125, 46, 59, 0.22);
+  color: var(--rose-deep);
+}
+.q-chip button {
+  border: none; background: none; color: var(--danger);
+  font-weight: 700; cursor: pointer; padding: 0 2px; line-height: 1;
+}
+
+/* Step 4: Editorial Manifest Stub, KPIs & Results Table */
+.manifest-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(86, 29, 40, 0.94), rgba(125, 46, 59, 0.90));
+  color: #fff;
+  border: 1px solid var(--rose-deep);
+  margin-bottom: 16px;
+  box-shadow: 0 12px 28px rgba(86, 29, 40, 0.18);
+}
+.manifest-code { font-family: var(--font-mono); font-size: 0.7rem; opacity: 0.82; letter-spacing: 0.09em; }
+.manifest-title { font-family: var(--font-serif); font-size: 1.4rem; font-weight: 600; margin-top: 2px; }
+.stamp-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(243, 222, 194, 0.85);
+  color: #f6e3c6;
+  font-family: var(--font-mono);
+  font-size: 0.71rem; font-weight: 700;
+  letter-spacing: 0.07em;
+  transform: rotate(-2.5deg);
+  animation: stampReveal 0.55s cubic-bezier(.34,1.6,.64,1);
+}
+@keyframes stampReveal {
+  0% { opacity: 0; transform: scale(1.9) rotate(-12deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-2.5deg); }
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@media (max-width: 760px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+.kpi-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid var(--rose-border);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-edge);
+}
+.kpi-label { font-size: 0.76rem; font-weight: 600; color: var(--ink-soft); }
+.kpi-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.82rem; font-weight: 700;
+  color: var(--rose-deep);
+  line-height: 1.15; margin-top: 2px;
+}
+.kpi-card.ok .kpi-num { color: var(--ok); }
+.kpi-card.amber .kpi-num { color: var(--amber); }
+.kpi-card.teal .kpi-num { color: var(--teal); }
+
+.quota-results { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.qr-card {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid var(--rose-border);
+  font-size: 0.8rem; font-weight: 600;
+}
+
+.results-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px;
+}
+.filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.f-pill {
+  border: 1px solid rgba(125, 46, 59, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.78rem;
+  color: var(--ink-soft); cursor: pointer;
+  transition: all 0.16s ease;
+}
+.f-pill.active { background: var(--rose-deep); color: #fff; border-color: var(--rose-deep); }
+
+.table-wrap {
+  max-height: 430px;
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--rose-border);
+  background: rgba(255, 255, 255, 0.82);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+thead th {
+  position: sticky; top: 0; z-index: 3;
+  background: rgba(253, 249, 247, 0.94);
+  backdrop-filter: blur(12px);
+  text-align: left;
+  padding: 11px 13px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rose-deep);
+  border-bottom: 1px solid var(--rose-border);
+}
+tbody tr {
+  border-bottom: 1px solid rgba(125, 46, 59, 0.08);
+  transition: background 0.15s ease;
+  animation: fadeUp 0.28s ease both;
+}
+tbody tr:hover { background: rgba(246, 232, 214, 0.30); }
+tbody td { padding: 10px 13px; vertical-align: middle; }
+
+.score-pill {
+  display: inline-flex; align-items: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--champagne-soft); color: #5f4222;
+  margin-right: 7px;
+}
+.score-detail { font-size: 0.77rem; color: var(--ink-soft); }
+
+.outcome-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.76rem; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px;
+  white-space: nowrap;
+}
+.outcome-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.outcome-badge.quota { background: var(--rose-tint); color: var(--rose-deep); border: 1px solid rgba(125, 46, 59, 0.22); }
+.outcome-badge.quota .outcome-dot { background: var(--rose); }
+.outcome-badge.open { background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(46, 109, 115, 0.24); }
+.outcome-badge.open .outcome-dot { background: var(--teal); }
+.outcome-badge.wait { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(168, 100, 32, 0.24); }
+.outcome-badge.wait .outcome-dot { background: var(--amber); }
+
+/* Step Footer & Errors */
+.step-footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  margin-top: 22px; padding-top: 16px;
+  border-top: 1px dashed rgba(125, 46, 59, 0.18);
+}
+.error-box {
+  margin-top: 14px; padding: 12px 15px;
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  border: 1px solid rgba(162, 45, 54, 0.36);
+  color: var(--danger);
+  font-weight: 600; font-size: 0.86rem;
+}
+
+/* FAQ & Rules Handbook */
+.faq-panel { display: none; }
+.faq-panel.visible { display: block; }
+.faq-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+.faq-item {
+  border: 1px solid var(--rose-border);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.72);
+  margin-bottom: 9px;
+  overflow: hidden;
+}
+.faq-q {
+  width: 100%; text-align: left; border: none; background: transparent;
+  padding: 13px 15px;
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.88rem;
+  color: var(--rose-deep);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  cursor: pointer;
+}
+.faq-q span.chev { transition: transform 0.24s ease; font-family: var(--font-mono); color: var(--champagne); font-weight: 700; }
+.faq-item.open .faq-q span.chev { transform: rotate(45deg); color: var(--rose); }
+.faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.26s ease;
+}
+.faq-item.open .faq-body { grid-template-rows: 1fr; }
+.faq-inner { overflow: hidden; }
+.faq-inner p { margin: 0; padding: 0 15px 14px; font-size: 0.83rem; color: var(--ink-soft); }
+
+/* Clean Official Attendance Print Sheet */
+@media print {
+  .bg-stage, .topbar, .progress-ribbon, .step-footer, .results-toolbar,
+  .faq-panel, .offline-banner { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .glass-card { box-shadow: none !important; border: none !important; padding: 0 !important; background: #fff !important; }
+  .table-wrap { max-height: none !important; overflow: visible !important; border: 1px solid #bbb !important; }
+  .manifest-bar { background: #fff !important; color: #000 !important; border: 1.5px solid #000 !important; box-shadow: none !important; }
+  .stamp-badge { color: #000 !important; border-color: #000 !important; }
+}
 </style>
 </head>
 <body>
 
-<!-- Static Ambient Animated Background -->
-<div class="bg-ambient" aria-hidden="true">
-  <div class="bg-grid"></div>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
-  <div class="bg-orb orb-3"></div>
-  <div class="bg-shape shape-1"></div>
-  <div class="bg-shape shape-2"></div>
-  <div class="bg-shape shape-3"></div>
-  <div class="bg-shape shape-4"></div>
+<!-- Airy Porcelain Backdrop + 18 Animated Campus Event & Ticket Doodles -->
+<div class="bg-stage" aria-hidden="true">
+  <div class="bg-dots"></div>
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="aurora a3"></div>
+  <div class="bg-grain"></div>
+  <div class="doodle-layer">
+    <div class="doodle" style="top:7%;left:3%;--dur:9s;--r0:-8deg;--r1:-2deg;"><svg width="84" height="50" viewBox="0 0 86 52" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h78v10a6 6 0 0 0 0 12v10H4V32a6 6 0 0 0 0-12V10z"/><line x1="28" y1="10" x2="28" y2="42" stroke-dasharray="4 4"/><text x="36" y="29" font-size="9" font-family="monospace" fill="currentColor" stroke="none">ADMIT 1</text></svg></div>
+    <div class="doodle gold" style="top:10%;right:5%;--dur:11s;--delay:-2s;--r0:5deg;--r1:12deg;"><svg width="72" height="54" viewBox="0 0 74 56" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="37,8 68,22 37,36 6,22"/><path d="M18 28v13c0 5 9 9 19 9s19-4 19-9V28"/><path d="M62 25v16"/><circle cx="62" cy="43" r="2.5"/></svg></div>
+    <div class="doodle teal" style="top:28%;left:2%;--dur:12s;--delay:-4s;--r0:-5deg;--r1:3deg;"><svg width="54" height="70" viewBox="0 0 56 72" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="20" y="8" width="16" height="28" rx="8"/><path d="M12 28a16 16 0 0 0 32 0"/><line x1="28" y1="44" x2="28" y2="62"/><line x1="18" y1="62" x2="38" y2="62"/><path d="M44 12c4 3 4 9 0 12"/></svg></div>
+    <div class="doodle" style="top:34%;right:3%;--dur:10s;--delay:-1s;--r0:4deg;--r1:-3deg;"><svg width="84" height="50" viewBox="0 0 86 52" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="20" height="22" rx="5"/><rect x="33" y="10" width="20" height="22" rx="5"/><rect x="58" y="10" width="20" height="22" rx="5"/><line x1="6" y1="36" x2="80" y2="36"/><line x1="14" y1="36" x2="14" y2="46"/><line x1="72" y1="36" x2="72" y2="46"/></svg></div>
+    <div class="doodle gold" style="top:54%;left:3.5%;--dur:9.5s;--delay:-3s;--r0:-10deg;--r1:-2deg;"><svg width="66" height="56" viewBox="0 0 68 58" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 24l36-14v32L12 30z"/><path d="M18 32l4 14h7l-3-12"/><path d="M54 16l6-4M55 26h7M54 36l6 4"/></svg></div>
+    <div class="doodle" style="top:62%;right:4.5%;--dur:11.5s;--delay:-5s;--r0:7deg;--r1:1deg;"><svg width="56" height="74" viewBox="0 0 58 76" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 6l8 16 8-16"/><rect x="10" y="22" width="38" height="48" rx="7"/><line x1="22" y1="28" x2="36" y2="28"/><circle cx="29" cy="43" r="6"/><line x1="18" y1="58" x2="40" y2="58"/></svg></div>
+    <div class="doodle teal" style="top:79%;left:3%;--dur:10s;--delay:-2s;--r0:-4deg;--r1:4deg;"><svg width="62" height="60" viewBox="0 0 64 62" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="8" y="14" width="48" height="40" rx="8"/><line x1="8" y1="26" x2="56" y2="26"/><line x1="20" y1="8" x2="20" y2="18"/><line x1="44" y1="8" x2="44" y2="18"/><circle cx="24" cy="37" r="3"/><circle cx="38" cy="37" r="3"/></svg></div>
+    <div class="doodle gold" style="top:83%;right:6%;--dur:8.5s;--delay:-6s;--r0:-6deg;--r1:5deg;"><svg width="60" height="56" viewBox="0 0 62 58" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M22 44V16l26-6v28"/><circle cx="16" cy="44" r="6"/><circle cx="42" cy="38" r="6"/></svg></div>
+    <div class="doodle" style="top:3%;left:38%;--dur:13s;--r0:-2deg;--r1:2deg;"><svg width="118" height="34" viewBox="0 0 120 36" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6Q60 18 116 6"/><polygon points="18,9 30,12 22,25"/><polygon points="52,13 66,13 59,28"/><polygon points="88,11 100,9 96,24"/></svg></div>
+    <div class="doodle gold" style="top:19%;left:17%;--dur:7.5s;--r0:0deg;--r1:18deg;"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 4l3 13 13 3-13 3-3 13-3-13L4 20l13-3z"/></svg></div>
+    <div class="doodle" style="top:46%;right:14%;--dur:10.8s;--delay:-3s;--r0:4deg;--r1:-4deg;"><svg width="52" height="58" viewBox="0 0 54 60" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 22h30l-4 30H16z"/><path d="M9 22h36l-3-6H12z"/><path d="M22 10c0-3 3-3 3-6M30 10c0-3 3-3 3-6"/></svg></div>
+    <div class="doodle teal" style="top:15%;right:22%;--dur:11.5s;--delay:-4s;--r0:-9deg;--r1:-2deg;"><svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="10" y="10" width="16" height="12" rx="3" transform="rotate(30 18 16)"/><line x1="25" y1="22" x2="54" y2="38" stroke-dasharray="4 4"/><line x1="20" y1="27" x2="42" y2="54" stroke-dasharray="4 4"/></svg></div>
+    <div class="doodle gold" style="top:70%;left:16%;--dur:9.8s;--delay:-1s;--r0:-5deg;--r1:4deg;"><svg width="56" height="60" viewBox="0 0 58 62" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M16 12h26v14a13 13 0 0 1-26 0V12z"/><path d="M16 16H9a6 6 0 0 0 6 10M42 16h7a6 6 0 0 1-6 10"/><line x1="29" y1="39" x2="29" y2="50"/><rect x="19" y="50" width="20" height="6" rx="2"/></svg></div>
+    <div class="doodle" style="top:89%;left:38%;--dur:10.5s;--delay:-6s;--r0:3deg;--r1:-4deg;"><svg width="74" height="44" viewBox="0 0 76 46" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="8" width="64" height="30" rx="6"/><line x1="48" y1="8" x2="48" y2="38" stroke-dasharray="3 3"/><circle cx="26" cy="23" r="6"/></svg></div>
+    <div class="doodle" style="top:42%;left:14%;--dur:12s;--delay:-5s;--r0:-6deg;--r1:3deg;"><svg width="62" height="52" viewBox="0 0 64 54" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 12h24v16c0 9-5 15-12 17-7-2-12-8-12-17V12z"/><path d="M16 26c3 4 9 4 12 0"/><path d="M34 16h20v14c0 8-4 13-10 15-5-1-8-5-10-10"/></svg></div>
+    <div class="doodle teal" style="top:73%;right:19%;--dur:10.2s;--delay:-2s;--r0:10deg;--r1:3deg;"><svg width="54" height="72" viewBox="0 0 56 74" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="28" y1="6" x2="28" y2="34"/><rect x="24" y="4" width="8" height="7" rx="2"/><circle cx="28" cy="48" r="14"/><circle cx="28" cy="46" r="4"/></svg></div>
+    <div class="doodle" style="top:52%;right:26%;--dur:9.4s;--delay:-7s;--r0:-5deg;--r1:4deg;"><svg width="58" height="52" viewBox="0 0 60 54" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="8" y="20" width="44" height="28" rx="4"/><path d="M8 20l42-10 2 8-42 10z"/></svg></div>
+    <div class="doodle gold" style="top:90%;right:30%;--dur:8s;--r0:4deg;--r1:-12deg;"><svg width="44" height="44" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 6l2 10 10 2-10 2-2 10-2-10L4 18l10-2z"/><path d="M34 24l1.5 6 6 1.5-6 1.5-1.5 6-1.5-6-6-1.5 6-1.5z"/></svg></div>
+  </div>
 </div>
 
-<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+<div class="app-shell">
+  <!-- Clean Functional Frosted Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem" title="pleasebeseated">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 10c5-4 17-4 22 0" stroke="#f0d7b8"/>
+          <rect x="6" y="14" width="6" height="6" rx="2"/>
+          <rect x="13" y="13" width="6" height="7" rx="2" fill="#f0d7b8" stroke="#f0d7b8"/>
+          <rect x="20" y="14" width="6" height="6" rx="2"/>
+          <path d="M8 25h16" stroke-dasharray="3 3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">pleasebeseated</div>
+        <div class="brand-sub">
+          <span>Campus Event Allocation</span>
+          <span class="status-pill" id="conn-pill"><span class="status-dot"></span><span id="conn-text">Connecting…</span></span>
+        </div>
+      </div>
+    </div>
 
-<!-- Top Navigation Bar -->
-<header class="topbar">
-  <div class="brand">
-    <!-- Custom Tiered-Auditorium & Reserved Seat Emblem SVG -->
-    <div class="brand-logo" aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M5 12.5C7.6 8.6 11.5 6.5 16 6.5C20.5 6.5 24.4 8.6 27 12.5" stroke="#c79ba1" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="8" cy="15.5" r="2" fill="#b0757d"/>
-        <circle cx="24" cy="15.5" r="2" fill="#b0757d"/>
-        <rect x="11.5" y="11" width="9" height="9.5" rx="3" fill="#823d46"/>
-        <path d="M10.5 20.5C10.5 19.1 11.6 18 13 18H19C20.4 18 21.5 19.1 21.5 20.5V22.5C21.5 23.3 20.8 24 20 24H12C11.2 24 10.5 23.3 10.5 22.5V20.5Z" fill="#5c2730"/>
-        <path d="M14 15.2L15.4 16.6L18.4 13.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M7.5 26.8C10.2 25.9 13 25.5 16 25.5C19 25.5 21.8 25.9 24.5 26.8" stroke="#823d46" stroke-width="2" stroke-linecap="round"/>
+    <div class="top-controls">
+      <div class="view-switch" role="tablist" aria-label="Workspace View">
+        <button id="view-wizard" class="active" role="tab">Allocation Wizard</button>
+        <button id="view-faq" role="tab">FAQ &amp; Rules</button>
+      </div>
+      <select id="event-select" aria-label="Select Event"></select>
+      <button class="btn btn-sm btn-champagne" id="btn-new-event">+ New Event</button>
+      <button class="btn btn-sm btn-pin" id="btn-pin-faq">Pin FAQ</button>
+    </div>
+  </header>
+
+  <!-- Offline Notice -->
+  <div class="offline-banner" id="offline-banner" hidden>
+    <div class="offline-left">
+      <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#a22d36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 14v8M26 14v8M14 22h16v4a8 8 0 0 1-16 0v-4zM22 34v8"/>
+        <line x1="8" y1="8" x2="40" y2="40"/>
       </svg>
+      <div>
+        <strong style="color:var(--danger);display:block;font-size:0.92rem;">Optional Python server unavailable</strong>
+        <span style="font-size:0.83rem;color:var(--ink-soft);">The browser is using its built-in allocation engine. No Python installation is required.</span>
+      </div>
     </div>
-    <div class="brand-text">
-      <span class="brand-title">pleasebeseated</span>
-      <span class="brand-sub">Campus Event Allocation Studio</span>
-    </div>
-    <span class="mode-pill" id="mode-pill">Connecting to Python...</span>
+    <button class="btn btn-primary btn-sm" id="btn-retry">Retry Connection</button>
   </div>
 
-  <nav class="window-bar" aria-label="Workspace Windows">
-    <button type="button" class="win-tab active" data-win="wizard">Allocation Wizard</button>
-    <button type="button" class="win-tab" data-win="faq">FAQ &amp; Rules</button>
-  </nav>
-
-  <button type="button" class="quick-help-btn" id="toggle-pin-faq">Pin FAQ Side-by-Side</button>
-</header>
-
-<!-- Main Multi-Window Workspace -->
-<main class="workspace" id="workspace">
-
-  <!-- WINDOW 1: 4-Step Sequential Allocation Wizard (UI Only — Powered by Python Backend) -->
-  <section class="app-window" id="win-wizard">
-    <div class="window-header">
-      <div class="window-dots">
-        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-        <span class="window-title">Window 1 — Step-by-Step Event Allocation</span>
-      </div>
-      <span style="font-size:12px;color:var(--text-muted);font-weight:700;" id="roster-badge">Loading roster from records.py...</span>
-    </div>
-
-    <div class="window-body">
-      <!-- Event Selector Toolbar -->
-      <div class="event-toolbar">
-        <div class="event-picker-group">
-          <label class="inline-label" for="ev-select">Event</label>
-          <select id="ev-select" aria-label="Choose event"></select>
-          <button type="button" class="btn-sm" id="btn-new-event">+ New Event</button>
+  <div class="workspace-grid" id="workspace-grid">
+    <!-- Main Wizard Column -->
+    <main id="wizard-col">
+      <!-- Sequential Progress Ribbon (Non-clickable indicator) -->
+      <div class="progress-ribbon" aria-label="Step Progress">
+        <div class="step-crumbs" id="step-crumbs">
+          <span class="crumb current" data-s="0"><span class="c-num">1</span>Event Settings</span>
+          <span class="crumb" data-s="1"><span class="c-num">2</span>Department Quotas</span>
+          <span class="crumb" data-s="2"><span class="c-num">3</span>Registrations</span>
+          <span class="crumb" data-s="3"><span class="c-num">4</span>Results</span>
         </div>
-        <span style="font-size:12.5px;color:var(--text-muted);" id="event-save-status">Python Engine Ready</span>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       </div>
 
-      <!-- Non-Interactive Progress Bar -->
-      <div class="step-meta-row">
-        <span id="step-label">Step 1 of 4 — Event Settings &amp; Tie-Breaker</span>
-        <span id="step-pct">25%</span>
-      </div>
-      <div class="step-progress-track" aria-hidden="true">
-        <div class="step-progress-fill" id="step-progress-fill"></div>
-      </div>
-
-      <div class="error-banner" id="alloc-error" role="alert"></div>
-
-      <!-- 3D Perspective Animated Step Stage -->
-      <div class="step-stage" id="step-stage">
-
-        <!-- STEP 1: Basics & Tie-Breaker -->
-        <div class="step-panel active" id="step-0">
-          <h2 class="step-title">Event Settings &amp; Tie-Breaker</h2>
-          <p class="step-desc">Define the event title, seat capacity, optional preferred department boost, and how equal priority scores are resolved by Python.</p>
+      <div class="step-stage">
+        <!-- STEP 1: Event Settings -->
+        <section class="glass-card step-window active" id="step-0">
+          <div class="card-head">
+            <div>
+              <span class="step-kicker">Step 1 of 4 · Event Basics</span>
+              <h1 class="card-title">Event Settings &amp; Tie-Breaker</h1>
+              <p class="card-sub">Define venue capacity, optional preferred department boost, and how equal scores are broken.</p>
+            </div>
+          </div>
+          <div class="ticket-divider"></div>
 
           <div class="form-grid">
             <div class="field">
               <label for="ev-name">Event Name</label>
-              <input id="ev-name" type="text" placeholder="e.g., JPL Guest Lecture">
+              <input type="text" id="ev-name" placeholder="e.g., JPL Guest Lecture">
             </div>
             <div class="field">
               <label for="ev-cap">Total Seat Capacity</label>
-              <input id="ev-cap" type="number" min="0" step="1">
-              <span class="field-hint">Enter 0 to place all applicants on the waitlist.</span>
+              <input type="number" id="ev-cap" min="0" step="1" placeholder="e.g., 40">
+              <span class="field-hint">Zero seats places every registered applicant on the waitlist.</span>
             </div>
-            <div class="field">
-              <label for="ev-pref">Preferred Department (+2 Priority Points)</label>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="ev-pref">Preferred Department (+2 Priority Bonus)</label>
               <select id="ev-pref"></select>
-              <span class="field-hint">Applicants from this department gain +2 points in both pools.</span>
-            </div>
-            <div class="field">
-              <label for="ev-method">Break Equal Scores By</label>
-              <select id="ev-method">
-                <option value="First come">First come (Signup Order)</option>
-                <option value="Lottery">Lottery (Saved Event Draw)</option>
-              </select>
+              <span class="field-hint">Applicants in this department earn +2 bonus points in the priority score.</span>
             </div>
           </div>
 
-          <div class="callout">
-            <strong>Python Priority Formula (<code>priority.py</code>):</strong> Booking history starts at <strong>5 pts</strong> (<code>-2</code> per unexcused no-show, <code>-1</code> per late cancel, floor 0) + <strong>1 pt</strong> per completed university year (max 4) + <strong>2 pts</strong> for a preferred department match.
+          <div class="field" style="margin-top:16px;">
+            <label>Break Equal Priority Scores By</label>
+            <div class="choice-grid">
+              <div class="choice-card" id="choice-fc" tabindex="0" role="button">
+                <div class="choice-head"><span>First come</span><span class="choice-radio"></span></div>
+                <p>Earlier signups in the registration queue win whenever two students hold equal scores.</p>
+              </div>
+              <div class="choice-card" id="choice-lot" tabindex="0" role="button">
+                <div class="choice-head"><span>Event lottery</span><span class="choice-radio"></span></div>
+                <p>Uses a saved random draw order for this event so cancellations recalculate fairly.</p>
+              </div>
+            </div>
           </div>
 
-          <div class="lottery-box" id="lottery-box">
-            <div>
-              <strong style="font-size:13px;color:var(--primary-dark);">Saved Event Lottery Order:</strong>
-              <div class="lottery-chips-row" id="lottery-chips"></div>
+          <div class="lottery-box" id="lottery-box" hidden>
+            <div class="lottery-top">
+              <div>
+                <strong style="color:var(--rose-deep);font-size:0.86rem;">Saved Event Lottery Order</strong>
+                <div class="field-hint">First 12 IDs shown; the full order is used during allocation.</div>
+              </div>
+              <button class="btn btn-sm btn-soft" id="btn-reroll" type="button">Re-roll Draw</button>
             </div>
-            <button type="button" class="btn-sm" id="btn-reroll">Re-roll Draw</button>
+            <div class="chip-row" id="lottery-chips"></div>
+          </div>
+
+          <div class="rule-note">
+            <strong>Priority Formula:</strong> Booking reliability starts at <b>5</b> (−2 per unexcused no-show, −1 per late cancel, floor 0) + <b>1</b> per completed year (max 4) + <b>2</b> for a preferred department match.
           </div>
 
           <div class="step-footer">
-            <span style="font-size:12.5px;color:var(--text-muted);">Step 1 of 4</span>
-            <button type="button" class="btn-primary" id="btn-step0-next">Next Step: Department Quotas →</button>
+            <span class="field-hint">Step 1 of 4</span>
+            <button class="btn btn-primary" id="next-0" type="button">Next Step: Department Quotas →</button>
           </div>
-        </div>
+        </section>
 
-        <!-- STEP 2: Department Quotas & Shortage Policy -->
-        <div class="step-panel" id="step-1">
-          <h2 class="step-title">Department Quotas &amp; Shortage Policy</h2>
-          <p class="step-desc">Reserve minimum seat percentages per department (rounded up to whole seats). Unselected department applicants still compete in the Open Pool.</p>
-
-          <div class="cap-visualizer">
-            <div class="cap-header">
-              <span>Live Capacity Preview</span>
-              <span id="cap-summary-text">0 reserved · 0 open</span>
+        <!-- STEP 2: Department Quotas -->
+        <section class="glass-card step-window" id="step-1">
+          <div class="card-head">
+            <div>
+              <span class="step-kicker">Step 2 of 4 · Protected Minimums</span>
+              <h2 class="card-title">Department Quotas &amp; Shortage Policy</h2>
+              <p class="card-sub">Reserve minimum seat percentages per department. Fractional minimums always round up to whole seats.</p>
             </div>
-            <div class="cap-bar-track" id="cap-bar-track"></div>
+            <button class="btn btn-sm btn-champagne" id="btn-add-quota" type="button">+ Add Quota</button>
+          </div>
+          <div class="ticket-divider"></div>
+
+          <div class="cap-panel">
+            <div class="cap-head">
+              <strong style="color:var(--rose-deep);font-size:0.88rem;">Capacity Split Preview</strong>
+              <span id="cap-summary" style="font-family:var(--font-mono);font-size:0.78rem;font-weight:700;color:var(--ink-soft);"></span>
+            </div>
+            <div class="cap-bar" id="cap-bar"></div>
+            <div class="cap-legend" id="cap-legend"></div>
           </div>
 
           <div class="quota-list" id="quota-list"></div>
-          <button type="button" class="btn-sm" id="btn-add-quota">+ Add Department Quota</button>
+          <div class="empty-spot" id="quota-empty" hidden>
+            <svg width="48" height="48" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="12" y="10" width="28" height="22" rx="6"/>
+              <path d="M8 24v12h36V24"/>
+              <line x1="16" y1="36" x2="16" y2="44"/><line x1="36" y1="36" x2="36" y2="44"/>
+            </svg>
+            <strong>100% Open Seating</strong>
+            <span>No department minimums set — all applicants compete directly in the open pool.</span>
+          </div>
 
-          <div class="form-grid" style="margin-top:20px;">
+          <div class="form-grid" style="margin-top:16px;">
             <div class="field">
-              <label for="ev-policy">If a Department Minimum Is Short</label>
+              <label for="ev-policy">If a Department Minimum Goes Unfilled</label>
               <select id="ev-policy">
-                <option value="Hold">Hold unfilled reserved seats</option>
-                <option value="Release">Release unfilled seats after deadline</option>
+                <option value="Hold">Hold unfilled quota seats</option>
+                <option value="Release">Release to open pool after deadline</option>
               </select>
             </div>
             <div class="field">
-              <label for="ev-deadline">Release Deadline (Local Time)</label>
-              <input id="ev-deadline" type="datetime-local">
-              <span class="field-hint">Release applies when allocation runs at or after this deadline.</span>
+              <label for="ev-deadline">Release Deadline (Laptop Time)</label>
+              <input type="datetime-local" id="ev-deadline">
+              <span class="field-hint">Applies automatically when allocation runs at or after this time.</span>
             </div>
           </div>
 
           <div class="step-footer">
-            <button type="button" id="btn-step1-prev">← Previous Step</button>
-            <button type="button" class="btn-primary" id="btn-step1-next">Next Step: Student Registrations →</button>
+            <button class="btn" id="prev-1" type="button">← Previous Step</button>
+            <button class="btn btn-primary" id="next-1" type="button">Next Step: Registrations →</button>
           </div>
-        </div>
+        </section>
 
-        <!-- STEP 3: Registrations (Form Importer + Manual Entry) -->
-        <div class="step-panel" id="step-2">
-          <h2 class="step-title">Student Registrations</h2>
-          <p class="step-desc">Import responses from Google Forms or Microsoft Forms, or select students from your Python roster below. Order determines ties in First-Come mode.</p>
-
-          <!-- Google / Microsoft Forms Importer (UI Input Helper) -->
-          <div class="importer-card">
-            <div class="importer-top">
-              <div class="importer-title">
-                <span>Form Response Importer (Google Forms &amp; Microsoft Forms)</span>
-              </div>
-              <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Loads Student IDs into the registration list</span>
+        <!-- STEP 3: Registrations -->
+        <section class="glass-card step-window" id="step-2">
+          <div class="card-head">
+            <div>
+              <span class="step-kicker">Step 3 of 4 · Applicant Queue</span>
+              <h2 class="card-title">Form Responses &amp; Manual Registrations</h2>
+              <p class="card-sub">Import responses from Google Forms or Microsoft Forms, or pick students directly from the embedded roster.</p>
             </div>
+          </div>
+          <div class="ticket-divider"></div>
 
+          <!-- Forms Importer (No sample button) -->
+          <div class="importer-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <strong style="color:var(--rose-deep);font-size:0.9rem;">Import from Google Forms / Microsoft Forms</strong>
+              <span class="field-hint">Auto-detects Student ID &amp; Timestamp columns</span>
+            </div>
             <div class="imp-tabs">
-              <button type="button" class="imp-tab active" data-imp="file">Upload CSV / TSV</button>
-              <button type="button" class="imp-tab" data-imp="url">Published Google Sheet URL</button>
+              <button type="button" class="imp-tab active" data-imp="csv">Upload CSV / TSV</button>
+              <button type="button" class="imp-tab" data-imp="sheet">Google Sheet Link</button>
               <button type="button" class="imp-tab" data-imp="paste">Paste from Excel / Sheets</button>
             </div>
 
-            <!-- Tab 1: CSV/TSV Upload -->
-            <div class="imp-pane active" id="imp-pane-file">
-              <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Upload CSV or TSV response file">
-                <div style="font-weight:800;color:var(--primary-dark);margin-bottom:4px;">Drop your exported CSV or TSV file here, or click to browse</div>
-                <div style="font-size:12.5px;color:var(--text-muted);">Supports exports from Google Forms (Google Sheets → Download CSV) and Microsoft Forms (Excel → Save as CSV)</div>
-                <input type="file" id="imp-file-input" accept=".csv,.tsv,.txt" hidden>
+            <div id="imp-pane-csv">
+              <div class="dropzone" id="csv-drop">
+                <strong style="color:var(--rose-deep);font-size:0.9rem;">Drop your Form CSV/TSV file here, or click to browse</strong>
+                <div class="field-hint" style="margin-top:4px;">Export from Google Forms (Sheets → Download CSV) or Microsoft Forms (Excel → Save as CSV)</div>
+                <input type="file" id="csv-file" accept=".csv,.tsv,.txt" hidden>
               </div>
             </div>
 
-            <!-- Tab 2: Google Sheet URL -->
-            <div class="imp-pane" id="imp-pane-url">
+            <div id="imp-pane-sheet" hidden>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" id="sheet-url" placeholder="Paste published Google Sheet CSV URL or public Sheet link…" style="flex:1;min-width:220px;">
+                <button type="button" class="btn btn-soft" id="btn-fetch-sheet">Fetch Sheet</button>
+              </div>
+              <div class="field-hint" style="margin-top:6px;">In Google Sheets go to <em>File → Share → Publish to web → CSV</em>.</div>
+            </div>
+
+            <div id="imp-pane-paste" hidden>
+              <textarea id="paste-area" rows="3" style="width:100%;" placeholder="Copy columns from Excel or Google Sheets (Timestamp + Student ID) and paste here…"></textarea>
+              <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+                <button type="button" class="btn btn-soft btn-sm" id="btn-parse-paste">Parse Pasted Rows</button>
+              </div>
+            </div>
+
+            <div class="imp-preview" id="imp-preview" hidden>
+              <div class="imp-pills" id="imp-pills"></div>
+              <div id="imp-note" class="field-hint" style="margin-bottom:10px;"></div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                <input id="imp-url-input" type="url" style="flex:1 1 260px;" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv">
-                <button type="button" class="btn-primary btn-sm" id="btn-imp-fetch">Fetch Responses</button>
-              </div>
-              <div class="field-hint" style="margin-top:6px;">In Google Sheets, use <strong>File → Share → Publish to web → CSV</strong> or paste a public sheet link.</div>
-            </div>
-
-            <!-- Tab 3: Direct Paste -->
-            <div class="imp-pane" id="imp-pane-paste">
-              <textarea id="imp-paste-input" rows="4" style="width:100%;" placeholder="Paste rows directly from Microsoft Excel or Google Sheets (include the header row)..."></textarea>
-              <div style="margin-top:8px;">
-                <button type="button" class="btn-primary btn-sm" id="btn-imp-parse-paste">Parse Pasted Data</button>
-              </div>
-            </div>
-
-            <!-- Parsed Preview Panel -->
-            <div class="imp-preview" id="imp-preview">
-              <div style="font-size:13px;font-weight:800;color:var(--primary-dark);" id="imp-stats"></div>
-              <div class="imp-controls-row">
-                <label style="font-size:12px;font-weight:700;">ID Column:
-                  <select id="imp-col-id" style="padding:5px 8px;font-size:12.5px;"></select>
-                </label>
-                <label style="font-size:12px;font-weight:700;">Timestamp Column:
-                  <select id="imp-col-ts" style="padding:5px 8px;font-size:12.5px;"></select>
-                </label>
-                <label style="font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
-                  <input type="checkbox" id="imp-sort-ts" checked> Order by timestamp
-                </label>
-              </div>
-              <div class="imp-warnings" id="imp-warnings"></div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-                <button type="button" class="btn-primary btn-sm" id="btn-imp-append">+ Append to Queue</button>
-                <button type="button" class="btn-sm" id="btn-imp-replace">Replace Queue</button>
-                <button type="button" class="btn-sm" id="btn-imp-clear">Dismiss</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-imp-append">+ Append to Queue</button>
+                <button type="button" class="btn btn-champagne btn-sm" id="btn-imp-replace">Replace Queue</button>
+                <button type="button" class="btn btn-sm" id="btn-imp-clear">Dismiss</button>
               </div>
             </div>
           </div>
 
-          <!-- Manual Roster Selection -->
-          <div class="roster-filter-bar">
-            <input type="search" id="roster-search" placeholder="Search roster by ID or name...">
-            <select id="roster-dept-filter" aria-label="Filter roster by department"></select>
-            <button type="button" class="btn-sm" id="btn-demo-af">Demo A–F</button>
-            <button type="button" class="btn-sm" id="btn-rand-20">+20 Random</button>
-            <button type="button" class="btn-sm" id="btn-clear-queue">Clear Queue</button>
+          <!-- Paginated Manual Roster -->
+          <div class="roster-toolbar">
+            <input type="text" id="roster-search" placeholder="Search roster by ID or name…">
+            <select id="roster-dept" aria-label="Filter by Department"></select>
+            <button type="button" class="btn btn-sm btn-soft" id="btn-add-20">+20 Random</button>
+            <button type="button" class="btn btn-sm btn-soft" id="btn-add-visible">Add All Visible</button>
+            <button type="button" class="btn btn-sm" id="btn-clear-queue">Clear Queue</button>
           </div>
 
-          <div class="roster-meta">
-            <span id="roster-count-label">Showing 0 students</span>
-            <span>Click any student card to toggle signup</span>
-          </div>
-
-          <div class="roster-tray" id="roster-tray"></div>
-
-          <div class="pagination-row" id="roster-pagination"></div>
-
-          <!-- Active Signup Queue -->
-          <div class="queue-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <strong style="font-size:13.5px;color:var(--primary-dark);">Active Signup Queue (<span id="queue-count">0</span> applicants)</strong>
-              <span style="font-size:12px;color:var(--text-muted);">Click × on any chip to remove a cancellation</span>
+          <div class="roster-grid" id="roster-grid"></div>
+          <div class="pagination">
+            <span id="page-info">Showing 0 students</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" id="page-prev">← Prev</button>
+              <button type="button" class="btn btn-sm" id="page-next">Next →</button>
             </div>
-            <div class="queue-strip" id="queue-strip"></div>
           </div>
 
-          <div class="field">
-            <label for="ev-ids-raw">Manual ID List (Comma or Space Separated — Sent Directly to Python)</label>
-            <textarea id="ev-ids-raw" rows="2" placeholder="B, A, C, D, E, F"></textarea>
+          <div class="queue-tray">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <strong style="color:var(--rose-deep);font-size:0.86rem;">Active Signup Queue (<span id="q-count">0</span>)</strong>
+              <span class="field-hint">Exact signup order · Click × to remove a cancelled applicant</span>
+            </div>
+            <div class="queue-chips" id="queue-chips"></div>
+            <div class="empty-spot" id="queue-empty" style="margin-top:8px;padding:15px;" hidden>
+              <svg width="42" height="28" viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="56" height="30" rx="5"/><line x1="40" y1="6" x2="40" y2="36" stroke-dasharray="3 3"/></svg>
+              <strong>No applicants queued yet</strong>
+              <span>Import a Form CSV above, click student cards, or type IDs below.</span>
+            </div>
           </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label for="ev-ids">Raw Registered IDs (Editable · Syncs Live)</label>
+            <textarea id="ev-ids" rows="2" placeholder="e.g., B, A, C, D, E, F"></textarea>
+          </div>
+
+          <div class="error-box" id="error-box" role="alert" hidden></div>
 
           <div class="step-footer">
-            <button type="button" id="btn-step2-prev">← Previous Step</button>
-            <button type="button" class="btn-primary" id="btn-run-alloc">Save Event &amp; Run Python Allocation →</button>
+            <button class="btn" id="prev-2" type="button">← Previous Step</button>
+            <button class="btn btn-primary" id="btn-run" type="button">Save Event &amp; Allocate Seats</button>
           </div>
-        </div>
+        </section>
 
-        <!-- STEP 4: Allocation Results & Audit Board -->
-        <div class="step-panel" id="step-3">
-          <h2 class="step-title">Allocation Results (from Python)</h2>
-          <p class="step-desc">Pass 1 fills protected department minimums first; Pass 2 awards remaining open seats by priority score and tie-breaker order.</p>
+        <!-- STEP 4: Allocation Results -->
+        <section class="glass-card step-window" id="step-3">
+          <div class="manifest-bar">
+            <div>
+              <div class="manifest-code" id="res-serial">EVENT PASS // ALLOCATION MANIFEST</div>
+              <div class="manifest-title" id="res-title">Allocation Results</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <svg width="72" height="26" viewBox="0 0 72 26" fill="none" aria-hidden="true">
+                <g fill="rgba(255,255,255,0.8)">
+                  <rect x="0" y="1" width="2" height="24"/><rect x="4" y="1" width="4" height="24"/>
+                  <rect x="10" y="1" width="1.5" height="24"/><rect x="14" y="1" width="3" height="24"/>
+                  <rect x="20" y="1" width="2" height="24"/><rect x="24" y="1" width="5" height="24"/>
+                  <rect x="32" y="1" width="2" height="24"/><rect x="37" y="1" width="1.5" height="24"/>
+                  <rect x="41" y="1" width="4" height="24"/><rect x="48" y="1" width="2" height="24"/>
+                  <rect x="53" y="1" width="3.5" height="24"/><rect x="59" y="1" width="2" height="24"/>
+                  <rect x="64" y="1" width="4" height="24"/><rect x="70" y="1" width="2" height="24"/>
+                </g>
+              </svg>
+              <div class="stamp-badge" id="res-stamp">✓ SEATS ASSIGNED · VERIFIED</div>
+            </div>
+          </div>
 
           <div class="kpi-grid">
-            <div class="kpi-card kpi-green">
+            <div class="kpi-card ok">
               <div class="kpi-label">Seats Awarded</div>
-              <div class="kpi-value" id="kpi-awarded">0</div>
+              <div class="kpi-num" id="kpi-awarded">0</div>
             </div>
-            <div class="kpi-card kpi-amber">
+            <div class="kpi-card amber">
               <div class="kpi-label">Held for Quotas</div>
-              <div class="kpi-value" id="kpi-held">0</div>
+              <div class="kpi-num" id="kpi-held">0</div>
             </div>
-            <div class="kpi-card kpi-muted">
-              <div class="kpi-label">Total Unused</div>
-              <div class="kpi-value" id="kpi-unused">0</div>
+            <div class="kpi-card teal">
+              <div class="kpi-label">Unused Capacity</div>
+              <div class="kpi-num" id="kpi-unused">0</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Waitlisted</div>
-              <div class="kpi-value" id="kpi-waitlist">0</div>
+              <div class="kpi-num" id="kpi-wait">0</div>
             </div>
           </div>
 
-          <div class="quota-cards-grid" id="quota-cards"></div>
+          <div class="quota-results" id="res-quotas"></div>
 
-          <div class="roster-filter-bar" style="margin-bottom:12px;">
-            <input type="search" id="res-search" placeholder="Filter results by student name or department...">
-            <select id="res-filter" aria-label="Filter outcome">
-              <option value="all">All Outcomes</option>
-              <option value="quota">Department Quota</option>
-              <option value="open">Open Seat</option>
-              <option value="waitlist">Waitlist</option>
-            </select>
-            <button type="button" class="btn-sm" id="btn-export-csv">Export Results CSV</button>
+          <div class="results-toolbar">
+            <div class="filter-pills" id="res-filters">
+              <button type="button" class="f-pill active" data-f="all">All</button>
+              <button type="button" class="f-pill" data-f="seated">Seated</button>
+              <button type="button" class="f-pill" data-f="quota">Quota Seats</button>
+              <button type="button" class="f-pill" data-f="open">Open Seats</button>
+              <button type="button" class="f-pill" data-f="wait">Waitlist</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <input type="text" id="res-search" placeholder="Search results…" style="padding:6px 11px;font-size:0.82rem;width:170px;">
+              <button type="button" class="btn btn-sm btn-soft" id="btn-export-csv">Export CSV</button>
+              <button type="button" class="btn btn-sm btn-soft" id="btn-print">Print Sheet</button>
+            </div>
           </div>
 
           <div class="table-wrap">
@@ -1711,1167 +1390,1114 @@
                   <th>#</th>
                   <th>Student</th>
                   <th>Department</th>
-                  <th>Score Breakdown (Python)</th>
+                  <th>Score Breakdown</th>
                   <th>Outcome</th>
                 </tr>
               </thead>
-              <tbody id="res-tbody"></tbody>
+              <tbody id="res-rows"></tbody>
             </table>
           </div>
 
           <div class="step-footer">
-            <button type="button" id="btn-step3-prev">← Back to Registrations</button>
-            <button type="button" class="btn-primary" id="btn-step3-rerun">Re-run Python Allocation</button>
+            <button class="btn" id="prev-3" type="button">← Back to Registrations</button>
+            <button class="btn btn-primary" id="btn-rerun" type="button">Re-run Allocation</button>
           </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FAQ & Rules Handbook (Tabbed or Pinned Split View) -->
+    <aside class="glass-card faq-panel" id="faq-panel" aria-label="FAQ and Allocation Rules">
+      <div class="card-head">
+        <div>
+          <span class="step-kicker">Handbook</span>
+          <h2 class="card-title">FAQ &amp; Allocation Rules</h2>
+          <p class="card-sub">Priority scoring, two-pass department quotas, tie-breaking, and form imports.</p>
         </div>
-
       </div>
-    </div>
-  </section>
+      <div class="ticket-divider"></div>
 
-  <!-- WINDOW 2: Searchable FAQ & Allocation Rules -->
-  <aside class="app-window hidden" id="win-faq">
-    <div class="window-header">
-      <div class="window-dots">
-        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-        <span class="window-title">Window 2 — FAQ &amp; Allocation Rules</span>
-      </div>
-      <button type="button" class="btn-sm" id="btn-close-faq" style="padding:4px 9px;font-size:12px;">Close</button>
-    </div>
-    <div class="window-body">
-      <h2 class="step-title">Frequently Asked Questions</h2>
-      <p class="step-desc">Quick answers on priority math, two-pass quotas, tie-breakers, and importing form data.</p>
-
-      <input type="search" id="faq-search" style="width:100%;" placeholder="Search FAQ topics (e.g., lottery, shortage, CSV)...">
-
+      <input type="text" id="faq-search" placeholder="Search questions or rules…" style="width:100%;">
       <div class="faq-cats" id="faq-cats">
-        <button type="button" class="faq-cat-btn active" data-cat="all">All</button>
-        <button type="button" class="faq-cat-btn" data-cat="scoring">Scoring</button>
-        <button type="button" class="faq-cat-btn" data-cat="quotas">Quotas &amp; Hold</button>
-        <button type="button" class="faq-cat-btn" data-cat="ties">Ties &amp; Lottery</button>
-        <button type="button" class="faq-cat-btn" data-cat="forms">Forms &amp; Validation</button>
+        <button type="button" class="f-pill active" data-cat="all">All</button>
+        <button type="button" class="f-pill" data-cat="scoring">Scoring</button>
+        <button type="button" class="f-pill" data-cat="quotas">Quotas &amp; Hold</button>
+        <button type="button" class="f-pill" data-cat="ties">Ties &amp; Lottery</button>
+        <button type="button" class="f-pill" data-cat="forms">Forms &amp; Python</button>
       </div>
-
       <div id="faq-list"></div>
-    </div>
-  </aside>
+    </aside>
+  </div>
+</div>
 
-</main>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+<script src="roster.js"></script>
 <script>
-(() => {
-  /* =========================================================================
-     PURE UI CONTROLLER — All validation, priority scoring, insertion sorting,
-     quota calculation, and seat allocation execute strictly in Python via
-     GET /roster and POST /run (app.py + browser.ps1).
-  ========================================================================= */
-  const el = id => document.getElementById(id);
-  const storeKey = 'SeatWise.events.' + location.pathname;
-  const DEPT_COLORS = ['#823d46', '#6a4149', '#a66e74', '#9a5b63', '#7d525a', '#5a3942', '#8f626a', '#64454c'];
+/* ============================================================================
+   pleasebeseated — Porcelain & Rose-Champagne Light Frosted Glass UI
+   Runs entirely in the browser by default and can optionally use the Python backend.
+   ============================================================================ */
 
-  let roster = {};
-  let departments = [];
-  let events = {};
-  let currentEventId = '';
-  let currentDraw = [];
-  let currentStep = 0;
-  let isTransitioning = false;
-  let serverOnline = false;
-  let activeWin = 'wizard';
-  let faqPinned = false;
-  let lastResult = null;
-  let rosterPage = 1;
-  const ROSTER_PAGE_SIZE = 24;
+const $ = id => document.getElementById(id);
+const STORE_KEY = 'SeatWise.events.' + location.pathname;
 
-  // Form importer UI state
-  let parsedTable = { headers: [], rows: [] };
-  let preparedImportIds = [];
+const DEPT_PALETTE = [
+  { bg: 'rgba(125, 46, 59, 0.11)', fg: '#6b2230', dot: '#7d2e3b' },
+  { bg: 'rgba(46, 109, 115, 0.11)', fg: '#215459', dot: '#2e6d73' },
+  { bg: 'rgba(168, 100, 32, 0.12)', fg: '#7c4814', dot: '#a86420' },
+  { bg: 'rgba(92, 70, 128, 0.11)', fg: '#4b376c', dot: '#6a5294' },
+  { bg: 'rgba(49, 110, 74, 0.11)', fg: '#25583a', dot: '#377a52' },
+  { bg: 'rgba(54, 92, 140, 0.11)', fg: '#294870', dot: '#3e669c' },
+  { bg: 'rgba(148, 70, 102, 0.11)', fg: '#72314d', dot: '#9a496b' },
+  { bg: 'rgba(116, 100, 54, 0.12)', fg: '#5a4c25', dot: '#826f39' }
+];
 
-  function showToast(msg) {
-    const t = el('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(showToast._tid);
-    showToast._tid = setTimeout(() => t.classList.remove('show'), 2800);
+const FAQ_DATA = [
+  { cat: 'scoring', q: 'How are priority points calculated?', a: 'Every applicant score uses three components: Booking reliability starts at 5 (−2 per unexcused no-show, −1 per late cancel, floor 0), plus 1 point per completed year (maximum 4), plus 2 bonus points if the student belongs to the Preferred Department.' },
+  { cat: 'scoring', q: 'Do early cancellations or excused absences lower priority?', a: 'No. In priority.py, only "no_show" (−2) and "late_cancel" (−1) deduct booking points. "attended", "early_cancel", and "excused" carry zero penalty.' },
+  { cat: 'quotas', q: 'How does two-pass department quota allocation work?', a: 'Pass 1 scans the ranked applicants to reserve each department’s rounded-up minimum seats (ceil(capacity × percentage / 100)). Pass 2 distributes all remaining non-held seats to every unallocated applicant—including additional students from departments that already met their minimum.' },
+  { cat: 'quotas', q: 'What is the difference between Hold and Release?', a: 'If a department has fewer applicants than its reserved minimum, "Hold" keeps those unfilled quota seats empty and protected. "Release" frees them into the open seat pool once allocation runs at or after your chosen deadline.' },
+  { cat: 'ties', q: 'How are equal priority scores broken?', a: 'A stable insertion sort uses your chosen base order: either "First come" (exact registration queue order) or "Lottery" (the saved random draw order for this event).' },
+  { cat: 'ties', q: 'What happens if a student cancels before the event?', a: 'Remove their ID in Step 3 and re-run allocation. Because the event preserves its saved lottery order, recalculation remains consistent and fair.' },
+  { cat: 'forms', q: 'How do I import Google Forms or Microsoft Forms responses?', a: 'Upload a CSV/TSV export, paste a published Google Sheet CSV link, or paste rows directly from Excel/Sheets in Step 3. The importer detects Student ID and Timestamp columns, sorts chronologically, skips duplicates, and lets you append or replace the queue.' },
+  { cat: 'forms', q: 'Does this webpage require Python?', a: 'No. The page includes the roster and runs validation, scoring, sorting, and allocation in the browser. A Python server is optional and is used only when available.' }
+];
+
+let directory = {};
+let departments = [];
+let deptColorMap = {};
+let eventsData = {};
+let currentEventId = '';
+let currentStep = 0;
+let activeView = 'wizard';
+let faqPinned = false;
+let rosterPage = 1;
+const PAGE_SIZE = 36;
+let pendingImport = null;
+let lastResult = null;
+let activeFilter = 'all';
+let backendAvailable = false;
+
+function getDeptStyle(dept) {
+  if (!deptColorMap[dept]) {
+    const idx = Object.keys(deptColorMap).length % DEPT_PALETTE.length;
+    deptColorMap[dept] = DEPT_PALETTE[idx];
   }
+  return deptColorMap[dept];
+}
 
-  function showError(msg) {
-    const box = el('alloc-error');
-    if (!msg) {
-      box.classList.remove('show');
-      box.textContent = '';
-    } else {
-      box.textContent = msg;
-      box.classList.add('show');
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function makeDeptBadge(dept) {
+  const c = getDeptStyle(dept);
+  return `<span class="dept-tag" style="background:${c.bg};color:${c.fg};"><span class="dept-dot" style="background:${c.dot};"></span>${escapeHtml(dept)}</span>`;
+}
+
+function drawRandomIds() {
+  const arr = Object.keys(directory);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function parseIdsText(text) {
+  return text.toUpperCase().split(/[\s,]+/).filter(Boolean);
+}
+
+function extractTotalScore(reason) {
+  const nums = String(reason).match(/\d+/g);
+  return nums ? nums.reduce((a, b) => a + Number(b), 0) : '';
+}
+
+/* ---- Roster Loading (optional Python backend or embedded browser data) ---- */
+async function fetchRoster() {
+  const pill = $('conn-pill');
+  const txt = $('conn-text');
+  pill.className = 'status-pill';
+  txt.textContent = 'Connecting…';
+  if (location.protocol === 'file:') {
+    directory = Object.fromEntries(Object.entries(EMBEDDED_ROSTER).map(([id, [name, department]]) => [
+      id,
+      { id, name, department }
+    ]));
+    departments = [...new Set(Object.values(directory).map(s => s.department))].sort();
+    departments.forEach(d => getDeptStyle(d));
+    backendAvailable = false;
+    pill.className = 'status-pill online';
+    txt.textContent = `Browser offline · ${Object.keys(directory).length} students`;
+    $('offline-banner').hidden = true;
+    return true;
+  }
+  try {
+    const resp = await fetch('/roster', { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const text = await resp.text();
+    const parsed = {};
+    for (const line of text.trim().split(/\r?\n/)) {
+      const [tag, id, name, department] = line.split('|');
+      if (tag === 'ROSTER' && id) parsed[id] = { id, name, department };
     }
+    const count = Object.keys(parsed).length;
+    if (!count) throw new Error('Empty roster');
+    directory = parsed;
+    departments = [...new Set(Object.values(directory).map(s => s.department))].sort();
+    departments.forEach(d => getDeptStyle(d));
+    backendAvailable = true;
+    pill.className = 'status-pill online';
+    txt.textContent = `Connected · ${count} students`;
+    $('offline-banner').hidden = true;
+    return true;
+  } catch (_) {
+    directory = Object.fromEntries(Object.entries(EMBEDDED_ROSTER).map(([id, [name, department]]) => [
+      id,
+      { id, name, department }
+    ]));
+    departments = [...new Set(Object.values(directory).map(s => s.department))].sort();
+    departments.forEach(d => getDeptStyle(d));
+    backendAvailable = false;
+    pill.className = 'status-pill online';
+    txt.textContent = `Browser offline · ${Object.keys(directory).length} students`;
+    $('offline-banner').hidden = true;
+    return true;
   }
+}
 
-  // Same random lottery draw helper as original index.html (passed to app.py)
-  function drawIds() {
-    const a = Object.keys(roster);
-    if (a.length === 0) return [];
-    const rnd = new Uint32Array(a.length);
-    crypto.getRandomValues(rnd);
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = rnd[i] % (i + 1);
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  function deptIndex(dept) {
-    const idx = departments.indexOf(dept);
-    return idx >= 0 ? idx % 8 : 0;
-  }
-
-  /* =========================================================================
-     1. LOAD ROSTER STRICTLY FROM PYTHON (GET /roster -> records.py)
-  ========================================================================= */
-  async function initRoster() {
-    try {
-      const resp = await fetch('/roster');
-      if (!resp.ok) throw new Error('Python server did not respond.');
-      const text = await resp.text();
-      const fetched = {};
-      for (const line of text.trim().split(/\r?\n/)) {
-        const [tag, id, name, department] = line.split('|');
-        if (tag === 'ROSTER') {
-          fetched[id] = { id, name, department };
-        }
-      }
-      if (Object.keys(fetched).length === 0) {
-        throw new Error('No ROSTER records returned from app.py.');
-      }
-      roster = fetched;
-      departments = [...new Set(Object.values(roster).map(s => s.department))].sort();
-      serverOnline = true;
-
-      el('mode-pill').textContent = 'Python Backend Connected';
-      el('mode-pill').classList.remove('offline');
-      el('roster-badge').textContent = `${Object.keys(roster).length} Students from records.py`;
-      el('btn-run-alloc').disabled = false;
-      el('btn-step3-rerun').disabled = false;
-    } catch {
-      roster = {};
-      departments = [];
-      serverOnline = false;
-
-      el('mode-pill').textContent = 'Python Server Offline';
-      el('mode-pill').classList.add('offline');
-      el('roster-badge').textContent = 'Launch START_BROWSER.cmd';
-      el('btn-run-alloc').disabled = true;
-      el('btn-step3-rerun').disabled = true;
-      showError('Python backend is not connected. Please launch the app using START_BROWSER.cmd so records.py and app.py can serve the roster and run allocations.');
-    }
-  }
-
-  function loadStoredEvents() {
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(storeKey) || 'null'); } catch {}
-    if (!saved || typeof saved !== 'object' || Object.keys(saved).length === 0) {
-      const allIds = Object.keys(roster);
-      const demoAF = ['B', 'A', 'C', 'D', 'E', 'F'].filter(id => id in roster);
-      const initialIds = demoAF.length > 0 ? demoAF : allIds.slice(0, 6);
-      saved = {
-        jpl: {
-          name: 'JPL',
-          capacity: 4,
-          preferred: '',
-          method: 'First come',
-          policy: 'Hold',
-          deadline: '',
-          ids: initialIds,
-          quotas: departments.includes('Economics') ? { Economics: 50 } : {},
-          draw: drawIds()
-        },
-        general: {
-          name: 'Open campus talk',
-          capacity: 8,
-          preferred: '',
-          method: 'Lottery',
-          policy: 'Hold',
-          deadline: '',
-          ids: initialIds,
-          quotas: {},
-          draw: drawIds()
-        }
-      };
-      if (serverOnline) {
-        localStorage.setItem(storeKey, JSON.stringify(saved));
-      }
-    }
-    events = saved;
-  }
-
-  function populateSelects() {
-    const pref = el('ev-pref');
-    pref.replaceChildren();
-    pref.add(new Option('None (No department bonus)', ''));
-    departments.forEach(d => pref.add(new Option(d, d)));
-
-    const rFilter = el('roster-dept-filter');
-    rFilter.replaceChildren();
-    rFilter.add(new Option('All Departments', ''));
-    departments.forEach(d => rFilter.add(new Option(d, d)));
-
-    const evSel = el('ev-select');
-    evSel.replaceChildren();
-    Object.entries(events).forEach(([k, ev]) => evSel.add(new Option(ev.name || 'Untitled Event', k)));
-  }
-
-  /* =========================================================================
-     2. STEP TRANSITION ENGINE (3D Perspective Directional Animation)
-  ========================================================================= */
-  const STEP_LABELS = [
-    'Step 1 of 4 — Event Settings & Tie-Breaker',
-    'Step 2 of 4 — Department Quotas & Shortage Policy',
-    'Step 3 of 4 — Student Registrations & Form Import',
-    'Step 4 of 4 — Allocation Results (Python)'
-  ];
-
-  function goStep(targetStep) {
-    if (targetStep === currentStep || isTransitioning || targetStep < 0 || targetStep > 3) return;
-    isTransitioning = true;
-    if (serverOnline) showError('');
-
-    const direction = targetStep > currentStep ? 'next' : 'prev';
-    const outPanel = el('step-' + currentStep);
-    const inPanel = el('step-' + targetStep);
-    const win = el('win-wizard');
-
-    win.classList.add('step-transitioning');
-    outPanel.classList.remove('active', 'anim-enter-next', 'anim-enter-prev');
-    outPanel.classList.add(direction === 'next' ? 'anim-exit-next' : 'anim-exit-prev');
-
-    inPanel.classList.remove('anim-exit-next', 'anim-exit-prev');
-    inPanel.classList.add(direction === 'next' ? 'anim-enter-next' : 'anim-enter-prev');
-
-    currentStep = targetStep;
-    el('step-label').textContent = STEP_LABELS[currentStep];
-    const pct = (currentStep + 1) * 25;
-    el('step-pct').textContent = pct + '%';
-    el('step-progress-fill').style.width = pct + '%';
-
-    setTimeout(() => {
-      outPanel.classList.remove('anim-exit-next', 'anim-exit-prev');
-      inPanel.classList.remove('anim-enter-next', 'anim-enter-prev');
-      inPanel.classList.add('active');
-      win.classList.remove('step-transitioning');
-      isTransitioning = false;
-    }, 430);
-  }
-
-  /* =========================================================================
-     3. EVENT FORM BINDINGS, QUOTAS & CAPACITY PREVIEW BAR
-  ========================================================================= */
-  function loadEventIntoForm(id) {
-    currentEventId = id;
-    const e = events[id] || {
-      name: '',
-      capacity: 10,
+function loadSavedEvents() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (raw && typeof raw === 'object' && Object.keys(raw).length) return raw;
+  } catch (_) {}
+  const allIds = Object.keys(directory);
+  const starter = allIds.slice(0, Math.min(6, allIds.length));
+  const defaults = {
+    jpl: {
+      name: 'JPL Guest Lecture',
+      capacity: 4,
       preferred: '',
       method: 'Lottery',
       policy: 'Hold',
       deadline: '',
-      ids: [],
+      quotas: departments.includes('Economics') ? { Economics: 50 } : {},
+      ids: starter,
+      draw: drawRandomIds()
+    },
+    general: {
+      name: 'Open Campus Talk',
+      capacity: 8,
+      preferred: '',
+      method: 'First come',
+      policy: 'Hold',
+      deadline: '',
       quotas: {},
-      draw: drawIds()
+      ids: starter,
+      draw: drawRandomIds()
+    }
+  };
+  if (allIds.length > 10) {
+    const q = {};
+    if (departments.includes('Economics')) q['Economics'] = 25;
+    if (departments.includes('Data Science')) q['Data Science'] = 20;
+    defaults.fest = {
+      name: 'Campus Tech & Culture Fest',
+      capacity: 25,
+      preferred: departments.includes('Data Science') ? 'Data Science' : '',
+      method: 'Lottery',
+      policy: 'Release',
+      deadline: '',
+      quotas: q,
+      ids: allIds.slice(0, Math.min(40, allIds.length)),
+      draw: drawRandomIds()
     };
-    currentDraw = (e.draw && e.draw.length === Object.keys(roster).length) ? [...e.draw] : drawIds();
+  }
+  localStorage.setItem(STORE_KEY, JSON.stringify(defaults));
+  return defaults;
+}
 
-    el('ev-name').value = e.name;
-    el('ev-cap').value = e.capacity;
-    el('ev-pref').value = e.preferred || '';
-    el('ev-method').value = e.method || 'First come';
-    el('ev-policy').value = e.policy || 'Hold';
-    el('ev-deadline').value = e.deadline || '';
-    el('ev-ids-raw').value = (e.ids || []).join(', ');
+function populateDropdowns() {
+  const pref = $('ev-pref');
+  const prev = pref.value;
+  pref.replaceChildren();
+  pref.add(new Option('None (No department bonus)', ''));
+  departments.forEach(d => pref.add(new Option(d, d)));
+  if ([...pref.options].some(o => o.value === prev)) pref.value = prev;
 
-    el('quota-list').replaceChildren();
-    Object.entries(e.quotas || {}).forEach(([dept, pct]) => addQuotaRow(dept, pct));
+  const rd = $('roster-dept');
+  rd.replaceChildren();
+  rd.add(new Option('All Departments', ''));
+  departments.forEach(d => rd.add(new Option(d, d)));
 
-    updateDeadlineState();
-    renderLotteryChips(currentDraw);
-    updateCapacityPreview();
-    renderRosterAndQueue();
-    if (serverOnline) showError('');
+  const evSel = $('event-select');
+  evSel.replaceChildren();
+  Object.entries(eventsData).forEach(([k, ev]) => evSel.add(new Option(ev.name || 'Untitled Event', k)));
+}
 
-    for (let i = 0; i < 4; i++) {
-      el('step-' + i).className = i === 0 ? 'step-panel active' : 'step-panel';
-    }
-    currentStep = 0;
-    el('step-label').textContent = STEP_LABELS[0];
-    el('step-pct').textContent = '25%';
-    el('step-progress-fill').style.width = '25%';
+function getCurrentDraft() {
+  const existing = eventsData[currentEventId] || {};
+  const quotas = {};
+  const seen = new Set();
+  for (const row of $('quota-list').children) {
+    const d = row.querySelector('select').value;
+    if (seen.has(d)) throw new Error(`Duplicate quota department: ${d}`);
+    seen.add(d);
+    quotas[d] = row.querySelector('input').valueAsNumber;
+  }
+  return {
+    name: $('ev-name').value,
+    capacity: $('ev-cap').valueAsNumber,
+    preferred: $('ev-pref').value,
+    method: $('choice-lot').classList.contains('selected') ? 'Lottery' : 'First come',
+    policy: $('ev-policy').value,
+    deadline: $('ev-deadline').value,
+    quotas,
+    ids: parseIdsText($('ev-ids').value),
+    draw: existing.draw && existing.draw.length ? existing.draw : drawRandomIds()
+  };
+}
+
+/* ---- Sequential Step Transitions ---- */
+function updateProgressRibbon() {
+  document.querySelectorAll('#step-crumbs .crumb').forEach(el => {
+    const s = Number(el.dataset.s);
+    el.classList.toggle('current', s === currentStep);
+    el.classList.toggle('done', s < currentStep);
+  });
+  $('progress-fill').style.width = `${((currentStep + 1) / 4) * 100}%`;
+}
+
+function goStep(target, dir = 'next') {
+  if (target < 0 || target > 3) return;
+  for (let i = 0; i < 4; i++) {
+    $('step-' + i).classList.remove('active', 'enter-next', 'enter-prev');
+  }
+  currentStep = target;
+  $('step-' + target).classList.add('active', dir === 'prev' ? 'enter-prev' : 'enter-next');
+  updateProgressRibbon();
+  if (target === 1) updateCapacityPreview();
+  if (target === 2) renderRosterAndQueue();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---- Step 1: Tie-Breaker & Lottery Chips ---- */
+function selectMethod(method) {
+  const isLot = method === 'Lottery';
+  $('choice-lot').classList.toggle('selected', isLot);
+  $('choice-fc').classList.toggle('selected', !isLot);
+  $('lottery-box').hidden = !isLot;
+  renderLotteryChips(false);
+}
+
+function renderLotteryChips(animate) {
+  const ev = eventsData[currentEventId];
+  const draw = ev && ev.draw ? ev.draw : [];
+  const box = $('lottery-chips');
+  box.replaceChildren();
+  draw.slice(0, 12).forEach((id, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'draw-chip' + (animate ? ' flip' : '');
+    chip.style.animationDelay = `${idx * 24}ms`;
+    chip.textContent = `#${idx + 1} ${id}`;
+    box.appendChild(chip);
+  });
+  if (draw.length > 12) {
+    const more = document.createElement('span');
+    more.className = 'draw-chip';
+    more.style.background = 'var(--champagne-soft)';
+    more.textContent = `+${draw.length - 12} more`;
+    box.appendChild(more);
+  }
+}
+
+/* ---- Step 2: Quotas & Capacity Preview ---- */
+function addQuotaRow(dept, pct) {
+  const row = document.createElement('div');
+  row.className = 'quota-row';
+  const sel = document.createElement('select');
+  departments.forEach(d => sel.add(new Option(d, d)));
+  sel.value = dept || departments[0] || '';
+  const num = document.createElement('input');
+  num.type = 'number'; num.min = 1; num.max = 100; num.step = 1;
+  num.value = pct ?? 10;
+  const pill = document.createElement('span');
+  pill.className = 'seat-pill';
+  const rm = document.createElement('button');
+  rm.type = 'button'; rm.className = 'btn btn-sm'; rm.textContent = 'Remove';
+  rm.onclick = () => { row.remove(); updateCapacityPreview(); };
+  sel.onchange = updateCapacityPreview;
+  num.oninput = updateCapacityPreview;
+  row.append(sel, num, pill, rm);
+  $('quota-list').appendChild(row);
+  updateCapacityPreview();
+}
+
+function updateCapacityPreview() {
+  const cap = Math.max(0, Number($('ev-cap').value) || 0);
+  const rows = [...$('quota-list').children];
+  $('quota-empty').hidden = rows.length > 0;
+  $('ev-deadline').disabled = $('ev-policy').value !== 'Release';
+
+  const bar = $('cap-bar');
+  const legend = $('cap-legend');
+  bar.replaceChildren();
+  legend.replaceChildren();
+
+  let totalReserved = 0;
+  const segs = [];
+  rows.forEach(row => {
+    const dept = row.querySelector('select').value;
+    const pct = Number(row.querySelector('input').value) || 0;
+    const seats = Math.ceil(cap * pct / 100);
+    row.querySelector('.seat-pill').textContent = `${seats} seat${seats === 1 ? '' : 's'}`;
+    totalReserved += seats;
+    segs.push({ dept, seats, color: getDeptStyle(dept).dot });
+  });
+
+  const overflow = totalReserved > cap;
+  bar.classList.toggle('overflow', overflow);
+
+  if (cap === 0) {
+    $('cap-summary').textContent = '0 capacity · all applicants waitlisted';
+    $('cap-summary').style.color = 'var(--amber)';
+    return;
   }
 
-  function renderLotteryChips(draw, animate = false) {
-    const box = el('lottery-chips');
-    box.replaceChildren();
-    if (!draw || draw.length === 0) {
-      box.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">Waiting for Python roster...</span>';
-      return;
+  const denom = Math.max(cap, totalReserved);
+  segs.forEach(seg => {
+    const div = document.createElement('div');
+    div.className = 'cap-seg';
+    div.style.width = `${(seg.seats / denom) * 100}%`;
+    div.style.background = overflow ? 'var(--danger)' : seg.color;
+    if (seg.seats / denom > 0.1) div.textContent = seg.seats;
+    div.title = `${seg.dept}: ${seg.seats} reserved seats`;
+    bar.appendChild(div);
+
+    const leg = document.createElement('span');
+    leg.className = 'legend-item';
+    leg.innerHTML = `<span class="legend-dot" style="background:${seg.color};"></span>${escapeHtml(seg.dept)} (${seg.seats})`;
+    legend.appendChild(leg);
+  });
+
+  const openSeats = Math.max(0, cap - totalReserved);
+  const openLeg = document.createElement('span');
+  openLeg.className = 'legend-item';
+  openLeg.innerHTML = `<span class="legend-dot" style="background:var(--teal);opacity:0.45;"></span>Open Pool (${openSeats})`;
+  legend.appendChild(openLeg);
+
+  if (overflow) {
+    $('cap-summary').textContent = `${totalReserved} reserved exceeds ${cap} capacity`;
+    $('cap-summary').style.color = 'var(--danger)';
+  } else {
+    $('cap-summary').textContent = `${totalReserved} reserved · ${openSeats} open`;
+    $('cap-summary').style.color = 'var(--ok)';
+  }
+}
+
+/* ---- Step 3: Forms Importer + Paginated Roster ---- */
+function parseDelimited(text) {
+  const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+  if (!lines.length) return [];
+  const delim = lines[0].includes('\t') ? '\t' : ',';
+  return lines.map(line => {
+    const out = []; let cur = ''; let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === delim && !inQ) {
+        out.push(cur.trim()); cur = '';
+      } else cur += ch;
     }
-    draw.slice(0, 10).forEach(id => {
-      const span = document.createElement('span');
-      span.className = 'lottery-chip' + (animate ? ' shuffling' : '');
-      span.textContent = id;
-      box.appendChild(span);
+    out.push(cur.trim());
+    return out;
+  });
+}
+
+function analyzeFormText(rawText) {
+  const rows = parseDelimited(rawText);
+  if (!rows.length) return showError('No rows found in the provided form data.');
+  clearError();
+
+  const header = rows[0].map(h => h.toLowerCase());
+  const looksHeader = header.some(h => /id|student|roll|time|stamp|email|name|dept/.test(h));
+  const dataRows = looksHeader ? rows.slice(1) : rows;
+
+  let idCol = -1;
+  let tsCol = -1;
+  if (looksHeader) {
+    idCol = header.findIndex(h => /(student.?id|roll|applicant.?id|\bid\b)/.test(h));
+    tsCol = header.findIndex(h => /(time|stamp|date|submitted|completion)/.test(h));
+  }
+  if (idCol === -1) {
+    let bestCol = 0, bestHits = -1;
+    for (let c = 0; c < rows[0].length; c++) {
+      let hits = 0;
+      for (const r of dataRows) {
+        if (Object.hasOwn(directory, (r[c] || '').toUpperCase().trim())) hits++;
+      }
+      if (hits > bestHits) { bestHits = hits; bestCol = c; }
+    }
+    idCol = bestCol;
+  }
+
+  const parsed = dataRows.map((r, idx) => {
+    const rawId = (r[idCol] || '').toUpperCase().trim();
+    const rawTs = tsCol >= 0 ? (r[tsCol] || '').trim() : '';
+    return { id: rawId, ts: rawTs ? Date.parse(rawTs) : NaN, origIdx: idx };
+  }).filter(x => x.id);
+
+  const hasValidTs = parsed.some(x => !Number.isNaN(x.ts));
+  if (hasValidTs) {
+    parsed.sort((a, b) => {
+      const ta = Number.isNaN(a.ts) ? Infinity : a.ts;
+      const tb = Number.isNaN(b.ts) ? Infinity : b.ts;
+      return ta !== tb ? ta - tb : a.origIdx - b.origIdx;
     });
-    if (draw.length > 10) {
-      const more = document.createElement('span');
-      more.className = 'lottery-chip more-chip';
-      more.textContent = `+${draw.length - 10} more`;
-      box.appendChild(more);
-    }
-    el('lottery-box').style.opacity = el('ev-method').value === 'Lottery' ? '1' : '0.62';
   }
 
-  function addQuotaRow(dept, pct) {
-    const row = document.createElement('div');
-    row.className = 'quota-row';
+  const seen = new Set();
+  const validIds = [];
+  const dupIds = [];
+  const unknownIds = [];
 
-    const sel = document.createElement('select');
-    sel.setAttribute('aria-label', 'Quota department');
-    departments.forEach(d => sel.add(new Option(d, d)));
-    sel.value = dept;
-
-    const num = document.createElement('input');
-    num.type = 'number';
-    num.min = 1;
-    num.max = 100;
-    num.value = pct;
-    num.style.width = '84px';
-    num.setAttribute('aria-label', 'Minimum percentage');
-
-    const pctSign = document.createElement('span');
-    pctSign.textContent = '%';
-    pctSign.style.fontWeight = '800';
-
-    const pill = document.createElement('span');
-    pill.className = 'quota-calc-pill';
-
-    const remBtn = document.createElement('button');
-    remBtn.type = 'button';
-    remBtn.className = 'btn-sm';
-    remBtn.textContent = 'Remove';
-    remBtn.style.marginLeft = 'auto';
-    remBtn.onclick = () => { row.remove(); updateCapacityPreview(); };
-
-    sel.onchange = updateCapacityPreview;
-    num.oninput = updateCapacityPreview;
-
-    row.append(sel, num, pctSign, pill, remBtn);
-    el('quota-list').appendChild(row);
-    updateCapacityPreview();
+  for (const item of parsed) {
+    if (!Object.hasOwn(directory, item.id)) unknownIds.push(item.id);
+    else if (seen.has(item.id)) dupIds.push(item.id);
+    else { seen.add(item.id); validIds.push(item.id); }
   }
 
-  // Pure visual preview bar (identical Math.ceil preview to original index.html;
-  // authoritative validation runs in validation.py)
-  function updateCapacityPreview() {
-    const cap = Math.max(0, Number(el('ev-cap').value) || 0);
-    const track = el('cap-bar-track');
-    track.replaceChildren();
+  pendingImport = { validIds, dupIds, unknownIds };
+  $('imp-pills').innerHTML = `
+    <span class="pill ok">✓ ${validIds.length} Valid</span>
+    <span class="pill warn">${dupIds.length} Duplicates</span>
+    <span class="pill bad">${unknownIds.length} Unknown</span>
+    ${hasValidTs ? '<span class="pill info">Sorted by Timestamp</span>' : ''}
+  `;
+  const notes = [];
+  if (dupIds.length) notes.push(`Duplicates skipped: ${dupIds.slice(0, 8).join(', ')}`);
+  if (unknownIds.length) notes.push(`Unknown IDs ignored: ${unknownIds.slice(0, 8).join(', ')}`);
+  if (!notes.length) notes.push('All responses matched the embedded roster cleanly.');
+  $('imp-note').textContent = notes.join(' · ');
+  $('imp-preview').hidden = false;
+}
 
-    let totalReserved = 0;
-    const segments = [];
+function getFilteredRoster() {
+  const q = $('roster-search').value.trim().toLowerCase();
+  const dept = $('roster-dept').value;
+  return Object.values(directory).filter(s => {
+    if (dept && s.department !== dept) return false;
+    if (q && !s.id.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
 
-    for (const row of el('quota-list').children) {
-      const dept = row.children[0].value;
-      const pct = Number(row.children[1].value) || 0;
-      const seats = Math.ceil(cap * pct / 100);
-      row.children[3].textContent = `→ ${seats} seat${seats === 1 ? '' : 's'}`;
-      totalReserved += seats;
-      segments.push({ dept, seats, color: DEPT_COLORS[deptIndex(dept)] });
-    }
+function renderRosterAndQueue() {
+  const queued = parseIdsText($('ev-ids').value);
+  const orderMap = {};
+  queued.forEach((id, i) => { if (!(id in orderMap)) orderMap[id] = i + 1; });
 
-    if (cap === 0) {
-      el('cap-summary-text').textContent = '0 seats (all applicants waitlisted)';
-      const seg = document.createElement('div');
-      seg.className = 'cap-seg open-pool';
-      seg.style.width = '100%';
-      seg.textContent = 'Zero Capacity';
-      track.appendChild(seg);
-      return;
-    }
+  const list = getFilteredRoster();
+  const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  if (rosterPage > totalPages) rosterPage = totalPages;
+  const start = (rosterPage - 1) * PAGE_SIZE;
+  const slice = list.slice(start, start + PAGE_SIZE);
 
-    if (totalReserved > cap) {
-      el('cap-summary-text').textContent = `Rounded minimums exceed capacity (${totalReserved} > ${cap})`;
-      const seg = document.createElement('div');
-      seg.className = 'cap-seg overflow';
-      seg.textContent = `Exceeds capacity by ${totalReserved - cap} seat(s)`;
-      track.appendChild(seg);
-      return;
-    }
+  const grid = $('roster-grid');
+  grid.replaceChildren();
+  slice.forEach(s => {
+    const isQ = s.id in orderMap;
+    const card = document.createElement('div');
+    card.className = 'student-card' + (isQ ? ' queued' : '');
+    card.innerHTML = `
+      <div class="sc-top">
+        <span class="sc-id">${escapeHtml(s.id)}</span>
+        ${isQ ? `<span class="sc-order">#${orderMap[s.id]}</span>` : ''}
+      </div>
+      <div class="sc-name">${escapeHtml(s.name)}</div>
+      ${makeDeptBadge(s.department)}
+    `;
+    card.onclick = () => {
+      const cur = parseIdsText($('ev-ids').value);
+      const idx = cur.indexOf(s.id);
+      if (idx >= 0) cur.splice(idx, 1);
+      else cur.push(s.id);
+      $('ev-ids').value = cur.join(', ');
+      renderRosterAndQueue();
+    };
+    grid.appendChild(card);
+  });
 
-    const open = cap - totalReserved;
-    el('cap-summary-text').textContent = `${totalReserved} reserved · ${open} open`;
+  $('page-info').textContent = list.length
+    ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, list.length)} of ${list.length} students (Page ${rosterPage}/${totalPages})`
+    : 'No students match your search';
+  $('page-prev').disabled = rosterPage <= 1;
+  $('page-next').disabled = rosterPage >= totalPages;
 
-    segments.forEach(s => {
-      if (s.seats <= 0) return;
-      const seg = document.createElement('div');
-      seg.className = 'cap-seg';
-      seg.style.width = ((s.seats / cap) * 100) + '%';
-      seg.style.background = s.color;
-      seg.textContent = `${s.dept.split(' ')[0]} (${s.seats})`;
-      seg.title = `${s.dept}: ${s.seats} reserved seats`;
-      track.appendChild(seg);
-    });
+  $('q-count').textContent = queued.length;
+  const qBox = $('queue-chips');
+  qBox.replaceChildren();
+  $('queue-empty').hidden = queued.length > 0;
+  queued.slice(0, 120).forEach((id, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'q-chip';
+    const stu = directory[id];
+    chip.title = stu ? `${stu.name} (${stu.department})` : 'Unknown ID';
+    chip.innerHTML = `#${idx + 1} ${escapeHtml(id)} <button type="button" aria-label="Remove ${escapeHtml(id)}">×</button>`;
+    chip.querySelector('button').onclick = () => {
+      const cur = parseIdsText($('ev-ids').value);
+      cur.splice(idx, 1);
+      $('ev-ids').value = cur.join(', ');
+      renderRosterAndQueue();
+    };
+    qBox.appendChild(chip);
+  });
+  if (queued.length > 120) {
+    const more = document.createElement('span');
+    more.className = 'q-chip';
+    more.textContent = `+${queued.length - 120} more`;
+    qBox.appendChild(more);
+  }
+}
 
-    if (open > 0) {
-      const seg = document.createElement('div');
-      seg.className = 'cap-seg open-pool';
-      seg.style.width = ((open / cap) * 100) + '%';
-      seg.textContent = `Open (${open})`;
-      track.appendChild(seg);
-    }
+/* ---- Browser Allocation ---- */
+function showError(msg) { $('error-box').textContent = msg; $('error-box').hidden = false; }
+function clearError() { $('error-box').hidden = true; $('error-box').textContent = ''; }
+
+function minimumSeats(capacity, percent) {
+  return Math.floor((capacity * percent + 99) / 100);
+}
+
+function validateAllocation(ev, released) {
+  if (!Number.isInteger(ev.capacity) || ev.capacity < 0) {
+    throw new Error('Capacity must be a whole number of zero or more.');
+  }
+  if (!['First come', 'Lottery'].includes(ev.method)) {
+    throw new Error('Choose First come or Lottery.');
+  }
+  if (ev.preferred && !departments.includes(ev.preferred)) {
+    throw new Error('Unknown preferred department.');
   }
 
-  function updateDeadlineState() {
-    el('ev-deadline').disabled = el('ev-policy').value !== 'Release';
-  }
-
-  /* =========================================================================
-     4. INTERACTIVE ROSTER PICKER & SIGNUP QUEUE (UI State Only)
-  ========================================================================= */
-  function getCurrentQueueIds() {
-    return el('ev-ids-raw').value
-      .toUpperCase()
-      .split(/[\s,]+/)
-      .map(s => s.trim())
-      .filter(Boolean);
-  }
-
-  function setCurrentQueueIds(ids) {
-    el('ev-ids-raw').value = ids.join(', ');
-    renderRosterAndQueue();
-  }
-
-  function renderRosterAndQueue() {
-    const queue = getCurrentQueueIds();
-    const qSet = new Set(queue);
-    const search = el('roster-search').value.trim().toLowerCase();
-    const deptFilter = el('roster-dept-filter').value;
-
-    const allStudents = Object.values(roster);
-    const filtered = allStudents.filter(s => {
-      if (deptFilter && s.department !== deptFilter) return false;
-      if (search && !s.id.toLowerCase().includes(search) && !s.name.toLowerCase().includes(search)) return false;
-      return true;
-    });
-
-    const totalPages = Math.max(1, Math.ceil(filtered.length / ROSTER_PAGE_SIZE));
-    if (rosterPage > totalPages) rosterPage = totalPages;
-    const start = (rosterPage - 1) * ROSTER_PAGE_SIZE;
-    const pageItems = filtered.slice(start, start + ROSTER_PAGE_SIZE);
-
-    el('roster-count-label').textContent = `Showing ${pageItems.length} of ${filtered.length} matching students (${allStudents.length} total in records.py)`;
-
-    const tray = el('roster-tray');
-    tray.replaceChildren();
-    pageItems.forEach(s => {
-      const isSelected = qSet.has(s.id);
-      const card = document.createElement('div');
-      card.className = 'student-card' + (isSelected ? ' selected' : '');
-      card.innerHTML = `
-        <div class="stu-left">
-          <span class="stu-id-badge dept-${deptIndex(s.department)}">${s.id}</span>
-          <div class="stu-info">
-            <div class="stu-name">${s.name}</div>
-            <div class="stu-meta">${s.department}</div>
-          </div>
-        </div>
-        <span class="stu-check">${isSelected ? '✓' : ''}</span>
-      `;
-      card.onclick = () => {
-        const cur = getCurrentQueueIds();
-        const idx = cur.indexOf(s.id);
-        if (idx >= 0) cur.splice(idx, 1);
-        else cur.push(s.id);
-        setCurrentQueueIds(cur);
-      };
-      tray.appendChild(card);
-    });
-
-    const pag = el('roster-pagination');
-    pag.replaceChildren();
-    if (totalPages > 1) {
-      const prevBtn = document.createElement('button');
-      prevBtn.type = 'button';
-      prevBtn.className = 'btn-sm';
-      prevBtn.textContent = '← Prev Page';
-      prevBtn.disabled = rosterPage <= 1;
-      prevBtn.onclick = () => { rosterPage--; renderRosterAndQueue(); };
-
-      const info = document.createElement('span');
-      info.textContent = `Page ${rosterPage} of ${totalPages}`;
-
-      const nextBtn = document.createElement('button');
-      nextBtn.type = 'button';
-      nextBtn.className = 'btn-sm';
-      nextBtn.textContent = 'Next Page →';
-      nextBtn.disabled = rosterPage >= totalPages;
-      nextBtn.onclick = () => { rosterPage++; renderRosterAndQueue(); };
-
-      pag.append(prevBtn, info, nextBtn);
+  const seen = new Set();
+  for (const id of ev.ids) {
+    if (!EMBEDDED_ROSTER[id] || seen.has(id)) {
+      throw new Error('Check for an unknown or repeated student ID.');
     }
+    seen.add(id);
+  }
+  if (ev.method === 'Lottery' &&
+      (ev.draw.length !== Object.keys(EMBEDDED_ROSTER).length ||
+       new Set(ev.draw).size !== Object.keys(EMBEDDED_ROSTER).length ||
+       ev.draw.some(id => !EMBEDDED_ROSTER[id]))) {
+    throw new Error('The draw must contain every roster ID exactly once.');
+  }
 
-    el('queue-count').textContent = queue.length;
-    const strip = el('queue-strip');
-    strip.replaceChildren();
-    if (queue.length === 0) {
-      strip.innerHTML = '<span style="font-size:12.5px;color:var(--text-muted);">No students registered yet. Import a form export or click student cards above.</span>';
+  let reserved = 0;
+  let totalPercent = 0;
+  for (const [department, percent] of Object.entries(ev.quotas)) {
+    if (!departments.includes(department) || !Number.isInteger(percent) || percent < 1 || percent > 100) {
+      throw new Error('Check the quota department and percentage.');
+    }
+    totalPercent += percent;
+    reserved += minimumSeats(ev.capacity, percent);
+  }
+  if (totalPercent > 100 || reserved > ev.capacity) {
+    throw new Error('The rounded quotas exceed the available seats.');
+  }
+  return released;
+}
+
+function allocateInBrowser(ev, released) {
+  validateAllocation(ev, released);
+  const scores = {};
+  for (const id of ev.ids) {
+    const [, , years] = EMBEDDED_ROSTER[id];
+    let booking = 5;
+    for (const outcome of EMBEDDED_HISTORY[id] || []) {
+      if (outcome === 'no_show') booking -= 2;
+      if (outcome === 'late_cancel') booking -= 1;
+    }
+    booking = Math.max(0, booking);
+    const experience = Math.min(years, 4);
+    const match = EMBEDDED_ROSTER[id][1] === ev.preferred ? 2 : 0;
+    scores[id] = booking + experience + match;
+  }
+
+  const startingOrder = ev.method === 'Lottery' ? ev.draw : ev.ids;
+  const ranked = [];
+  for (const id of startingOrder) {
+    if (!ev.ids.includes(id)) continue;
+    let position = ranked.length;
+    while (position > 0 && scores[id] > scores[ranked[position - 1]]) position--;
+    ranked.splice(position, 0, id);
+  }
+
+  const awards = {};
+  const quotas = [];
+  let held = 0;
+  for (const [department, percent] of Object.entries(ev.quotas)) {
+    const target = minimumSeats(ev.capacity, percent);
+    let filled = 0;
+    for (const id of ranked) {
+      if (EMBEDDED_ROSTER[id][1] === department && filled < target) {
+        awards[id] = `${department} quota`;
+        filled++;
+      }
+    }
+    const shortage = target - filled;
+    quotas.push({ department, minimum: target, awarded: filled, shortage });
+    if (!released) held += shortage;
+  }
+
+  let openSeats = ev.capacity - Object.keys(awards).length - held;
+  const waiting = [];
+  for (const id of ranked) {
+    if (awards[id]) continue;
+    if (openSeats > 0) {
+      awards[id] = 'Open seat';
+      openSeats--;
     } else {
-      queue.forEach((id, idx) => {
-        const stu = roster[id];
-        const chip = document.createElement('span');
-        chip.className = 'queue-chip';
-        if (serverOnline && !stu) chip.style.borderColor = 'var(--danger-fg)';
-        chip.innerHTML = `
-          <span class="queue-num">#${idx + 1}</span>
-          <span>${id}${stu ? ' · ' + stu.name.split(' ')[0] : ' (Not in roster)'}</span>
-        `;
-        const xBtn = document.createElement('button');
-        xBtn.type = 'button';
-        xBtn.className = 'queue-remove';
-        xBtn.setAttribute('aria-label', 'Remove ' + id);
-        xBtn.textContent = '×';
-        xBtn.onclick = () => {
-          const cur = getCurrentQueueIds();
-          cur.splice(idx, 1);
-          setCurrentQueueIds(cur);
-        };
-        chip.appendChild(xBtn);
-        strip.appendChild(chip);
-      });
+      waiting.push(id);
     }
   }
 
-  /* =========================================================================
-     5. GOOGLE / MICROSOFT FORMS CSV/PASTE IMPORTER (Pure UI Input Helper)
-  ========================================================================= */
-  function parseDelimited(rawText) {
-    const text = rawText.replace(/^\uFEFF/, '').trim();
-    if (!text) return { headers: [], rows: [] };
-    const firstLine = text.split(/\r?\n/)[0];
-    const delim = firstLine.includes('\t') && !firstLine.includes(',') ? '\t' : ',';
+  const rows = ranked.map(id => {
+    const [name, department, years] = EMBEDDED_ROSTER[id];
+    let booking = 5;
+    for (const outcome of EMBEDDED_HISTORY[id] || []) {
+      if (outcome === 'no_show') booking -= 2;
+      if (outcome === 'late_cancel') booking -= 1;
+    }
+    booking = Math.max(0, booking);
+    const experience = Math.min(years, 4);
+    const match = EMBEDDED_ROSTER[id][1] === ev.preferred ? 2 : 0;
+    const outcome = awards[id] || `Waitlist ${waiting.indexOf(id) + 1}`;
+    return {
+      name,
+      department,
+      reason: `${booking} booking + ${experience} years + ${match} department`,
+      outcome,
+    };
+  });
 
-    const rows = [];
-    let row = [], cell = '', inQuotes = false;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i], next = text[i + 1];
-      if (inQuotes) {
-        if (ch === '"' && next === '"') { cell += '"'; i++; }
-        else if (ch === '"') inQuotes = false;
-        else cell += ch;
-      } else {
-        if (ch === '"') inQuotes = true;
-        else if (ch === delim) { row.push(cell.trim()); cell = ''; }
-        else if (ch === '\n' || ch === '\r') {
-          if (ch === '\r' && next === '\n') i++;
-          row.push(cell.trim());
-          if (row.some(c => c !== '')) rows.push(row);
-          row = []; cell = '';
-        } else cell += ch;
-      }
-    }
-    if (cell.length > 0 || row.length > 0) {
-      row.push(cell.trim());
-      if (row.some(c => c !== '')) rows.push(row);
-    }
-    if (rows.length < 2) return { headers: [], rows: [] };
-    return { headers: rows[0], rows: rows.slice(1) };
+  return {
+    event: ev,
+    released,
+    rows,
+    quotas,
+    awarded: Object.keys(awards).length,
+    held,
+    unused: ev.capacity - Object.keys(awards).length,
+  };
+}
+
+async function runAllocation() {
+  clearError();
+  let ev;
+  try { ev = getCurrentDraft(); } catch (e) { return showError(e.message); }
+
+  if (!ev.name.trim()) return showError('Please enter an event name in Step 1.');
+  if (!Number.isInteger(ev.capacity) || ev.capacity < 0) return showError('Capacity must be a whole number (0 or more).');
+  if (ev.policy === 'Release' && Number.isNaN(new Date(ev.deadline).getTime())) {
+    return showError('Please choose a valid release deadline in Step 2.');
   }
 
-  function openImportPreview(text) {
-    parsedTable = parseDelimited(text);
-    if (parsedTable.headers.length === 0 || parsedTable.rows.length === 0) {
-      showToast('Could not detect a header row and response rows.');
-      return;
-    }
+  const qs = Object.entries(ev.quotas);
+  if (!qs.every(([, v]) => Number.isInteger(v))) return showError('Quota percentages must be whole numbers.');
 
-    const colId = el('imp-col-id');
-    const colTs = el('imp-col-ts');
-    colId.replaceChildren();
-    colTs.replaceChildren();
-    colTs.add(new Option('(Keep file order)', '-1'));
+  const released = ev.policy === 'Release' && Date.now() >= new Date(ev.deadline).getTime();
+  const payloadLines = [
+    'WEB',
+    ev.capacity,
+    ev.ids.join(' '),
+    ev.preferred,
+    ev.method,
+    ev.draw.join(' '),
+    released ? 'yes' : 'no',
+    qs.length,
+    ...qs.flat()
+  ];
 
-    let guessedId = 0;
-    let guessedTs = -1;
+  const btn = $('btn-run');
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Running allocation…';
 
-    parsedTable.headers.forEach((h, idx) => {
-      colId.add(new Option(h || `Column ${idx + 1}`, String(idx)));
-      colTs.add(new Option(h || `Column ${idx + 1}`, String(idx)));
-      const low = h.toLowerCase();
-      if (/student.*id|roll|campus.*id|^id$/i.test(low)) guessedId = idx;
-      if (/timestamp|completion time|submitted|start time|date/i.test(low)) guessedTs = idx;
-    });
-
-    colId.value = String(guessedId);
-    colTs.value = String(guessedTs);
-    el('imp-preview').classList.add('show');
-    recomputeImportPreview();
-  }
-
-  function recomputeImportPreview() {
-    const idIdx = Number(el('imp-col-id').value);
-    const tsIdx = Number(el('imp-col-ts').value);
-    const sortTs = el('imp-sort-ts').checked && tsIdx >= 0;
-
-    const entries = parsedTable.rows.map((r, i) => ({
-      rawId: (r[idIdx] || '').toUpperCase().trim(),
-      ts: tsIdx >= 0 ? Date.parse(r[tsIdx] || '') : NaN,
-      order: i
-    })).filter(x => x.rawId);
-
-    if (sortTs) {
-      entries.sort((a, b) => {
-        const aOk = !isNaN(a.ts), bOk = !isNaN(b.ts);
-        if (aOk && bOk) return a.ts - b.ts || a.order - b.order;
-        return a.order - b.order;
-      });
-    }
-
-    const valid = [];
-    const seen = new Set();
-    const dupes = [];
-    const unknown = [];
-
-    for (const item of entries) {
-      if (serverOnline && !Object.hasOwn(roster, item.rawId)) {
-        unknown.push(item.rawId);
-        continue;
-      }
-      if (seen.has(item.rawId)) {
-        dupes.push(item.rawId);
-        continue;
-      }
-      seen.add(item.rawId);
-      valid.push(item.rawId);
-    }
-
-    preparedImportIds = valid;
-    el('imp-stats').textContent = `Parsed ${parsedTable.rows.length} form rows → ${valid.length} unique Student ID(s) ready to load.`;
-
-    const warnParts = [];
-    if (dupes.length) warnParts.push(`Skipped ${dupes.length} duplicate(s): ${[...new Set(dupes)].join(', ')}`);
-    if (unknown.length) warnParts.push(`Ignored ${unknown.length} ID(s) not in records.py: ${[...new Set(unknown)].join(', ')}`);
-
-    const wBox = el('imp-warnings');
-    if (warnParts.length) {
-      wBox.textContent = warnParts.join(' · ');
-      wBox.classList.add('show');
-    } else {
-      wBox.classList.remove('show');
-    }
-  }
-
-  /* =========================================================================
-     6. SEND INPUTS TO PYTHON (POST /run) & RENDER PYTHON OUTPUT
-  ========================================================================= */
-  function animateNumber(elem, target) {
-    const duration = 450;
-    const startTime = performance.now();
-    function tick(now) {
-      const p = Math.min(1, (now - startTime) / duration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      elem.textContent = Math.round(target * eased);
-      if (p < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function launchConfetti() {
-    const canvas = el('confetti-canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    const colors = ['#823d46', '#a8646d', '#c9979e', '#d8b4a0', '#6a4149', '#ffffff'];
-    const particles = Array.from({ length: 50 }, () => ({
-      x: canvas.width * (0.25 + Math.random() * 0.5),
-      y: canvas.height * 0.35,
-      vx: (Math.random() - 0.5) * 9,
-      vy: -Math.random() * 9 - 3,
-      size: 5 + Math.random() * 5,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      rot: Math.random() * Math.PI,
-      vr: (Math.random() - 0.5) * 0.2,
-      life: 1
-    }));
-
-    function frame() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      let alive = false;
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.28;
-        p.rot += p.vr;
-        p.life -= 0.018;
-        if (p.life > 0) {
-          alive = true;
-          ctx.save();
-          ctx.globalAlpha = p.life;
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-          ctx.restore();
-        }
-      }
-      if (alive) requestAnimationFrame(frame);
-      else ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  async function executeAllocation() {
-    if (!serverOnline) {
-      showError('Python backend is offline. Launch START_BROWSER.cmd to run allocations.');
-      return;
-    }
-    showError('');
-    try {
-      const quotas = {};
-      for (const row of el('quota-list').children) {
-        const d = row.children[0].value;
-        if (d in quotas) throw Error(`Duplicate department quota: ${d}.`);
-        const pct = row.children[1].valueAsNumber;
-        if (!Number.isInteger(pct)) throw Error(`Enter a whole percentage for ${d}.`);
-        quotas[d] = pct;
-      }
-
-      const evName = el('ev-name').value.trim();
-      const capacity = el('ev-cap').valueAsNumber;
-      if (!evName || !Number.isInteger(capacity) || capacity < 0) {
-        throw Error('Check event name and capacity.');
-      }
-
-      const policy = el('ev-policy').value;
-      const deadlineStr = el('ev-deadline').value;
-      const deadlineDate = new Date(deadlineStr);
-      if (policy === 'Release' && isNaN(deadlineDate.getTime())) {
-        throw Error('Set a valid release deadline.');
-      }
-
-      const ids = getCurrentQueueIds();
-      const id = currentEventId === 'new' ? crypto.randomUUID() : currentEventId;
-      const draw = (currentDraw && currentDraw.length === Object.keys(roster).length) ? currentDraw : drawIds();
-
-      const evObj = {
-        name: evName,
-        capacity,
-        preferred: el('ev-pref').value,
-        method: el('ev-method').value,
-        policy,
-        deadline: deadlineStr,
-        ids,
-        quotas,
-        draw
-      };
-
-      const released = policy === 'Release' && Date.now() >= deadlineDate.getTime();
-      const qs = Object.entries(quotas);
-
-      // Exact wire protocol expected by app.py ("WEB" mode)
-      const lines = [
-        'WEB',
-        evObj.capacity,
-        evObj.ids.join(' '),
-        evObj.preferred,
-        evObj.method,
-        evObj.draw.join(' '),
-        released ? 'yes' : 'no',
-        qs.length,
-        ...qs.flat()
-      ];
-
-      const res = await fetch('/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-seatwise' },
-        body: encodeURIComponent(lines.join('\n') + '\n')
-      });
+  try {
+    let result;
+    if (backendAvailable) {
+      const res = await fetch('/run', { method: 'POST', body: payloadLines.join('\n') + '\n' });
       const text = await res.text();
-      if (!res.ok) throw Error(text || 'Python could not process the request.');
+      if (!res.ok) throw new Error(text || 'Python request failed.');
 
-      const result = { released, rows: [], quotas: [], waitlisted: 0 };
+      result = { event: ev, released, rows: [], quotas: [], awarded: undefined, held: 0, unused: 0 };
       for (const line of text.trim().split(/\r?\n/)) {
         const [tag, a, b, c, d] = line.split('|');
-        if (tag === 'ERROR') throw Error(a);
+        if (tag === 'ERROR') throw new Error(a);
         if (tag === 'TOTAL') Object.assign(result, { awarded: +a, held: +b, unused: +c });
         if (tag === 'QUOTA') result.quotas.push({ department: a, minimum: +b, awarded: +c, shortage: +d });
-        if (tag === 'STUDENT') {
-          if (d && d.startsWith('Waitlist')) result.waitlisted++;
-          result.rows.push({ name: a, department: b, reason: c, outcome: d });
-        }
+        if (tag === 'STUDENT') result.rows.push({ name: a, department: b, reason: c, outcome: d });
       }
-      if (result.awarded === undefined) throw Error('No allocation result returned from Python.');
+      if (result.awarded === undefined) throw new Error('No allocation result returned by Python.');
+    } else {
+      result = allocateInBrowser(ev, released);
+    }
 
-      events[id] = evObj;
-      currentEventId = id;
-      currentDraw = [...evObj.draw];
-      localStorage.setItem(storeKey, JSON.stringify(events));
-      populateSelects();
-      el('ev-select').value = id;
-      el('ev-pref').value = evObj.preferred;
-      el('event-save-status').textContent = 'Allocated via Python';
+    if (currentEventId === 'new') currentEventId = crypto.randomUUID();
+    eventsData[currentEventId] = ev;
+    localStorage.setItem(STORE_KEY, JSON.stringify(eventsData));
+    populateDropdowns();
+    $('event-select').value = currentEventId;
 
-      lastResult = result;
-      renderResults(result);
-      if (currentStep !== 3) goStep(3);
-      if (result.awarded > 0) launchConfetti();
-      showToast(`Python allocated ${result.awarded} seat(s).`);
+    lastResult = result;
+    renderResults(result);
+    goStep(3, 'next');
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
+}
+
+/* ---- Step 4: Render Results ---- */
+function animateCount(el, target) {
+  const start = performance.now();
+  const dur = 480;
+  function tick(now) {
+    const p = Math.min(1, (now - start) / dur);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function renderResults(r) {
+  const waitCount = r.rows.filter(x => x.outcome.startsWith('Waitlist')).length;
+  $('res-title').textContent = r.event.name;
+  $('res-serial').textContent = `EVENT PASS // ${r.event.method.toUpperCase()} · CAP ${r.event.capacity} · ${r.rows.length} APPLICANTS`;
+
+  const stamp = $('res-stamp');
+  stamp.style.animation = 'none';
+  void stamp.offsetWidth;
+  stamp.style.animation = '';
+  stamp.textContent = r.awarded > 0 ? '✓ SEATS ASSIGNED · VERIFIED' : 'WAITLIST ONLY';
+
+  animateCount($('kpi-awarded'), r.awarded);
+  animateCount($('kpi-held'), r.held);
+  animateCount($('kpi-unused'), r.unused);
+  animateCount($('kpi-wait'), waitCount);
+
+  const qBox = $('res-quotas');
+  qBox.replaceChildren();
+  r.quotas.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'qr-card';
+    const status = q.shortage
+      ? `<span class="pill ${r.released ? 'info' : 'warn'}">Short ${q.shortage} (${r.released ? 'Released' : 'Held'})</span>`
+      : `<span class="pill ok">✓ Met</span>`;
+    card.innerHTML = `${makeDeptBadge(q.department)} <span>${q.awarded} / ${q.minimum} min</span> ${status}`;
+    qBox.appendChild(card);
+  });
+
+  activeFilter = 'all';
+  $('res-search').value = '';
+  document.querySelectorAll('#res-filters .f-pill').forEach(b => b.classList.toggle('active', b.dataset.f === 'all'));
+  renderResultsTable();
+}
+
+function renderResultsTable() {
+  if (!lastResult) return;
+  const tbody = $('res-rows');
+  tbody.replaceChildren();
+  const q = $('res-search').value.trim().toLowerCase();
+
+  const filtered = lastResult.rows.filter(row => {
+    const isWait = row.outcome.startsWith('Waitlist');
+    const isOpen = row.outcome === 'Open seat';
+    const isQuota = !isWait && !isOpen;
+    if (activeFilter === 'seated' && isWait) return false;
+    if (activeFilter === 'quota' && !isQuota) return false;
+    if (activeFilter === 'open' && !isOpen) return false;
+    if (activeFilter === 'wait' && !isWait) return false;
+    if (q && !row.name.toLowerCase().includes(q) && !row.department.toLowerCase().includes(q) && !row.outcome.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:22px;">No students match this filter.</td></tr>';
+    return;
+  }
+
+  filtered.forEach((row, i) => {
+    const isWait = row.outcome.startsWith('Waitlist');
+    const cls = isWait ? 'wait' : (row.outcome === 'Open seat' ? 'open' : 'quota');
+    const tot = extractTotalScore(row.reason);
+    const tr = document.createElement('tr');
+    tr.style.animationDelay = `${Math.min(i, 20) * 16}ms`;
+    tr.innerHTML = `
+      <td style="font-family:var(--font-mono);color:var(--ink-muted);">${i + 1}</td>
+      <td><strong>${escapeHtml(row.name)}</strong></td>
+      <td>${makeDeptBadge(row.department)}</td>
+      <td><span class="score-pill">${tot} pts</span><span class="score-detail">${escapeHtml(row.reason)}</span></td>
+      <td><span class="outcome-badge ${cls}"><span class="outcome-dot"></span>${escapeHtml(row.outcome)}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function exportResultsCsv() {
+  if (!lastResult) return;
+  const lines = [['Rank', 'Student', 'Department', 'Score Breakdown', 'Total Points', 'Outcome']];
+  lastResult.rows.forEach((r, i) => {
+    lines.push([i + 1, r.name, r.department, r.reason, extractTotalScore(r.reason), r.outcome]);
+  });
+  const csv = lines.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(lastResult.event.name || 'allocation').toLowerCase().replace(/[^a-z0-9]+/g, '_')}_results.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---- FAQ & Layout Switching ---- */
+function renderFaq() {
+  const q = $('faq-search').value.trim().toLowerCase();
+  const cat = document.querySelector('#faq-cats .f-pill.active')?.dataset.cat || 'all';
+  const list = $('faq-list');
+  list.replaceChildren();
+
+  const items = FAQ_DATA.filter(item => {
+    if (cat !== 'all' && item.cat !== cat) return false;
+    if (q && !item.q.toLowerCase().includes(q) && !item.a.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (!items.length) {
+    list.innerHTML = '<div class="field-hint" style="padding:12px 4px;">No FAQ entries match your search.</div>';
+    return;
+  }
+
+  items.forEach((item, idx) => {
+    const el = document.createElement('div');
+    el.className = 'faq-item' + (idx === 0 ? ' open' : '');
+    el.innerHTML = `
+      <button type="button" class="faq-q"><span>${escapeHtml(item.q)}</span><span class="chev">+</span></button>
+      <div class="faq-body"><div class="faq-inner"><p>${escapeHtml(item.a)}</p></div></div>
+    `;
+    el.querySelector('.faq-q').onclick = () => el.classList.toggle('open');
+    list.appendChild(el);
+  });
+}
+
+function applyLayoutView() {
+  const grid = $('workspace-grid');
+  const wiz = $('wizard-col');
+  const faq = $('faq-panel');
+
+  $('view-wizard').classList.toggle('active', activeView === 'wizard');
+  $('view-faq').classList.toggle('active', activeView === 'faq');
+  $('btn-pin-faq').classList.toggle('pinned', faqPinned);
+  $('btn-pin-faq').textContent = faqPinned ? 'Unpin FAQ' : 'Pin FAQ';
+
+  if (faqPinned) {
+    grid.classList.add('split');
+    wiz.hidden = false;
+    faq.classList.add('visible');
+  } else {
+    grid.classList.remove('split');
+    wiz.hidden = activeView !== 'wizard';
+    faq.classList.toggle('visible', activeView === 'faq');
+  }
+}
+
+function loadEvent(id) {
+  currentEventId = id;
+  const ev = eventsData[id] || {
+    name: '', capacity: 10, preferred: '', method: 'Lottery',
+    policy: 'Hold', deadline: '', quotas: {}, ids: [], draw: drawRandomIds()
+  };
+  if (id === 'new') eventsData.new = ev;
+
+  $('ev-name').value = ev.name || '';
+  $('ev-cap').value = ev.capacity ?? 10;
+  $('ev-pref').value = ev.preferred || '';
+  $('ev-policy').value = ev.policy || 'Hold';
+  $('ev-deadline').value = ev.deadline || '';
+  $('ev-ids').value = (ev.ids || []).join(', ');
+  $('quota-list').replaceChildren();
+  Object.entries(ev.quotas || {}).forEach(([d, p]) => addQuotaRow(d, p));
+  selectMethod(ev.method || 'Lottery');
+  updateCapacityPreview();
+  renderRosterAndQueue();
+  clearError();
+  goStep(0, 'prev');
+}
+
+function bindEvents() {
+  $('view-wizard').onclick = () => { activeView = 'wizard'; faqPinned = false; applyLayoutView(); };
+  $('view-faq').onclick = () => { activeView = 'faq'; faqPinned = false; applyLayoutView(); };
+  $('btn-pin-faq').onclick = () => { faqPinned = !faqPinned; if (faqPinned) activeView = 'wizard'; applyLayoutView(); };
+  $('btn-retry').onclick = () => boot();
+
+  $('event-select').onchange = e => loadEvent(e.target.value);
+  $('btn-new-event').onclick = () => { $('event-select').selectedIndex = -1; loadEvent('new'); };
+
+  $('choice-fc').onclick = () => selectMethod('First come');
+  $('choice-lot').onclick = () => selectMethod('Lottery');
+  $('btn-reroll').onclick = () => {
+    if (!eventsData[currentEventId]) eventsData[currentEventId] = {};
+    eventsData[currentEventId].draw = drawRandomIds();
+    renderLotteryChips(true);
+  };
+
+  $('ev-cap').oninput = updateCapacityPreview;
+  $('ev-policy').onchange = updateCapacityPreview;
+
+  $('btn-add-quota').onclick = () => {
+    const used = [...$('quota-list').children].map(r => r.querySelector('select').value);
+    const next = departments.find(d => !used.includes(d));
+    if (next) addQuotaRow(next, 10);
+    else showError('Every department already has a quota row.');
+  };
+
+  $('next-0').onclick = () => goStep(1, 'next');
+  $('prev-1').onclick = () => goStep(0, 'prev');
+  $('next-1').onclick = () => goStep(2, 'next');
+  $('prev-2').onclick = () => goStep(1, 'prev');
+  $('btn-run').onclick = runAllocation;
+  $('prev-3').onclick = () => goStep(2, 'prev');
+  $('btn-rerun').onclick = runAllocation;
+
+  document.querySelectorAll('.imp-tab').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.imp-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['csv', 'sheet', 'paste'].forEach(k => { $('imp-pane-' + k).hidden = btn.dataset.imp !== k; });
+    };
+  });
+
+  const dz = $('csv-drop');
+  dz.onclick = () => $('csv-file').click();
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add('dragover'); };
+  dz.ondragleave = () => dz.classList.remove('dragover');
+  dz.ondrop = e => {
+    e.preventDefault(); dz.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) file.text().then(analyzeFormText);
+  };
+  $('csv-file').onchange = e => {
+    const file = e.target.files[0];
+    if (file) file.text().then(analyzeFormText);
+    e.target.value = '';
+  };
+
+  $('btn-fetch-sheet').onclick = async () => {
+    let url = $('sheet-url').value.trim();
+    if (!url) return showError('Paste a published Google Sheet CSV URL first.');
+    const m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+    if (m && !url.includes('output=csv') && !url.includes('format=csv')) {
+      url = `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv`;
+    }
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('Could not fetch sheet (check Publish to Web / public sharing).');
+      analyzeFormText(await r.text());
     } catch (err) {
       showError(err.message);
     }
-  }
+  };
 
-  function renderResults(r) {
-    animateNumber(el('kpi-awarded'), r.awarded);
-    animateNumber(el('kpi-held'), r.held);
-    animateNumber(el('kpi-unused'), r.unused);
-    animateNumber(el('kpi-waitlist'), r.waitlisted);
+  $('btn-parse-paste').onclick = () => analyzeFormText($('paste-area').value);
+  $('btn-imp-clear').onclick = () => { pendingImport = null; $('imp-preview').hidden = true; };
+  $('btn-imp-append').onclick = () => {
+    if (!pendingImport) return;
+    const cur = parseIdsText($('ev-ids').value);
+    const set = new Set(cur);
+    pendingImport.validIds.forEach(id => { if (!set.has(id)) { cur.push(id); set.add(id); } });
+    $('ev-ids').value = cur.join(', ');
+    $('imp-preview').hidden = true;
+    renderRosterAndQueue();
+  };
+  $('btn-imp-replace').onclick = () => {
+    if (!pendingImport) return;
+    $('ev-ids').value = pendingImport.validIds.join(', ');
+    $('imp-preview').hidden = true;
+    renderRosterAndQueue();
+  };
 
-    const qGrid = el('quota-cards');
-    qGrid.replaceChildren();
-    if (r.quotas.length === 0) {
-      qGrid.innerHTML = '<div class="callout" style="margin:0;">No department quotas configured — all seats were allocated through the Open Pool.</div>';
-    } else {
-      r.quotas.forEach(q => {
-        const pct = q.minimum > 0 ? Math.min(100, Math.round((q.awarded / q.minimum) * 100)) : 100;
-        let statusPill = '<span class="pill pill-quota">MINIMUM MET</span>';
-        if (q.shortage > 0) {
-          statusPill = r.released
-            ? `<span class="pill pill-open">SHORT BY ${q.shortage} (RELEASED)</span>`
-            : `<span class="pill pill-warn">SHORT BY ${q.shortage} (HELD)</span>`;
-        }
-        const card = document.createElement('div');
-        card.className = 'q-result-card';
-        card.innerHTML = `
-          <div class="q-card-top">
-            <span>${q.department}</span>
-            ${statusPill}
-          </div>
-          <div class="q-mini-track"><div class="q-mini-fill" style="width:${pct}%"></div></div>
-          <div style="font-size:12px;color:var(--text-muted);font-weight:700;">
-            Minimum: ${q.minimum} · Department Awarded: ${q.awarded}
-          </div>
-        `;
-        qGrid.appendChild(card);
-      });
+  $('roster-search').oninput = () => { rosterPage = 1; renderRosterAndQueue(); };
+  $('roster-dept').onchange = () => { rosterPage = 1; renderRosterAndQueue(); };
+  $('page-prev').onclick = () => { if (rosterPage > 1) { rosterPage--; renderRosterAndQueue(); } };
+  $('page-next').onclick = () => { rosterPage++; renderRosterAndQueue(); };
+  $('ev-ids').oninput = renderRosterAndQueue;
+
+  $('btn-add-20').onclick = () => {
+    const cur = parseIdsText($('ev-ids').value);
+    const set = new Set(cur);
+    const pool = Object.keys(directory).filter(id => !set.has(id));
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
     }
+    pool.slice(0, 20).forEach(id => cur.push(id));
+    $('ev-ids').value = cur.join(', ');
+    renderRosterAndQueue();
+  };
 
-    renderResultsTable();
-  }
+  $('btn-add-visible').onclick = () => {
+    const cur = parseIdsText($('ev-ids').value);
+    const set = new Set(cur);
+    getFilteredRoster().forEach(s => { if (!set.has(s.id)) { cur.push(s.id); set.add(s.id); } });
+    $('ev-ids').value = cur.join(', ');
+    renderRosterAndQueue();
+  };
 
-  function renderResultsTable() {
-    if (!lastResult) return;
-    const q = el('res-search').value.trim().toLowerCase();
-    const f = el('res-filter').value;
-    const tbody = el('res-tbody');
-    tbody.replaceChildren();
+  $('btn-clear-queue').onclick = () => {
+    $('ev-ids').value = '';
+    renderRosterAndQueue();
+  };
 
-    const filtered = lastResult.rows.filter(row => {
-      if (f === 'quota' && !row.outcome.endsWith('quota')) return false;
-      if (f === 'open' && row.outcome !== 'Open seat') return false;
-      if (f === 'waitlist' && !row.outcome.startsWith('Waitlist')) return false;
-      if (q && !row.name.toLowerCase().includes(q) && !row.department.toLowerCase().includes(q)) return false;
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No matching allocation records.</td></tr>';
-      return;
-    }
-
-    filtered.forEach((row, idx) => {
-      const tr = document.createElement('tr');
-      tr.className = 'row-animate';
-      tr.style.animationDelay = Math.min(idx * 22, 320) + 'ms';
-      let pillClass = 'pill-open';
-      if (row.outcome.endsWith('quota')) pillClass = 'pill-quota';
-      else if (row.outcome.startsWith('Waitlist')) pillClass = 'pill-wait';
-
-      tr.innerHTML = `
-        <td style="font-weight:800;color:var(--text-muted);">${idx + 1}</td>
-        <td style="font-weight:700;">${row.name}</td>
-        <td>${row.department}</td>
-        <td style="color:var(--text-muted);font-size:13px;">${row.reason}</td>
-        <td><span class="pill ${pillClass}">${row.outcome}</span></td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  /* =========================================================================
-     7. WINDOW 2: STATIC FAQ & ALLOCATION RULES
-  ========================================================================= */
-  const FAQ_DATA = [
-    {
-      cat: 'scoring',
-      q: 'How is a student’s priority score calculated?',
-      a: 'In priority.py, every applicant starts with 5 booking points. Each unexcused no-show subtracts 2 points and each late cancellation subtracts 1 point (minimum 0). Early cancellations and excused absences carry zero penalty. Students then earn +1 point per completed university year (up to 4) and +2 points if their department matches the event’s Preferred Department.'
-    },
-    {
-      cat: 'quotas',
-      q: 'How are fractional department quotas rounded?',
-      a: 'Department minimums are calculated against total event capacity and always rounded up to a whole seat in validation.py. If the sum of rounded minimums exceeds total capacity, Python rejects the allocation until quotas fit.'
-    },
-    {
-      cat: 'quotas',
-      q: 'Can students who miss their department quota still get an open seat?',
-      a: 'Yes. Pass 1 in allocation.py fills each department’s protected minimum from the ranked list. Pass 2 then lets every remaining applicant—including extra applicants from reserved departments—compete fairly for open seats.'
-    },
-    {
-      cat: 'quotas',
-      q: 'What is the difference between Hold and Release for quota shortages?',
-      a: 'If fewer students from a department apply than its reserved minimum, Hold keeps those unfilled seats empty. Release frees those seats into the Open Pool on the next allocation run at or after your chosen release deadline.'
-    },
-    {
-      cat: 'ties',
-      q: 'How are ties broken when two students have the exact same score?',
-      a: 'In "First come" mode, whichever student appears earlier in the signup queue wins the tie. In "Lottery" mode, the event’s saved random draw order breaks equal scores using the stable insertion sort in priority.py.'
-    },
-    {
-      cat: 'forms',
-      q: 'How do I import Google Forms or Microsoft Forms registrations?',
-      a: 'Export your Google Form responses via Google Sheets (File → Download → CSV) or Microsoft Forms via Excel (Save As CSV), then drop the file into Step 3. You can also paste rows straight from Excel/Sheets or fetch a published Google Sheet CSV URL.'
-    },
-    {
-      cat: 'forms',
-      q: 'How do I handle a student cancellation after running allocation?',
-      a: 'Return to Step 3, click the × on that student’s chip in the Active Signup Queue (or delete their ID from the text box), and re-run Python allocation. The event keeps the exact same saved lottery draw order so remaining rankings stay consistent.'
-    }
-  ];
-
-  let activeFaqCat = 'all';
-  function renderFaq() {
-    const q = el('faq-search').value.trim().toLowerCase();
-    const list = el('faq-list');
-    list.replaceChildren();
-    const items = FAQ_DATA.filter(item => {
-      if (activeFaqCat !== 'all' && item.cat !== activeFaqCat) return false;
-      if (q && !item.q.toLowerCase().includes(q) && !item.a.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    if (items.length === 0) {
-      list.innerHTML = '<p style="color:var(--text-muted);font-size:13.5px;">No matching FAQ entries found.</p>';
-      return;
-    }
-    items.forEach((item, idx) => {
-      const box = document.createElement('div');
-      box.className = 'faq-item' + (idx === 0 ? ' open' : '');
-      box.innerHTML = `
-        <button type="button" class="faq-q">
-          <span>${item.q}</span>
-          <span class="faq-chev">▼</span>
-        </button>
-        <div class="faq-a">${item.a}</div>
-      `;
-      box.querySelector('.faq-q').onclick = () => box.classList.toggle('open');
-      list.appendChild(box);
-    });
-  }
-
-  /* =========================================================================
-     8. WINDOW SWITCHING & EVENT LISTENERS
-  ========================================================================= */
-  function syncWindows() {
-    const ws = el('workspace');
-    ws.classList.toggle('split-faq', faqPinned && activeWin !== 'faq');
-    el('win-wizard').classList.toggle('hidden', activeWin !== 'wizard');
-    el('win-faq').classList.toggle('hidden', activeWin !== 'faq' && !faqPinned);
-
-    document.querySelectorAll('.win-tab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.win === activeWin);
-    });
-    el('toggle-pin-faq').textContent = faqPinned ? 'Unpin FAQ' : 'Pin FAQ Side-by-Side';
-  }
-
-  function wireEvents() {
-    document.querySelectorAll('.win-tab').forEach(btn => {
-      btn.onclick = () => { activeWin = btn.dataset.win; syncWindows(); };
-    });
-    el('toggle-pin-faq').onclick = () => {
-      if (activeWin === 'faq') { activeWin = 'wizard'; faqPinned = true; }
-      else faqPinned = !faqPinned;
-      syncWindows();
+  $('res-search').oninput = renderResultsTable;
+  document.querySelectorAll('#res-filters .f-pill').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#res-filters .f-pill').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      activeFilter = b.dataset.f;
+      renderResultsTable();
     };
-    el('btn-close-faq').onclick = () => {
-      faqPinned = false;
-      if (activeWin === 'faq') activeWin = 'wizard';
-      syncWindows();
+  });
+  $('btn-export-csv').onclick = exportResultsCsv;
+  $('btn-print').onclick = () => window.print();
+
+  $('faq-search').oninput = renderFaq;
+  document.querySelectorAll('#faq-cats .f-pill').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#faq-cats .f-pill').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderFaq();
     };
+  });
+}
 
-    el('ev-select').onchange = () => loadEventIntoForm(el('ev-select').value);
-    el('btn-new-event').onclick = () => {
-      el('ev-select').selectedIndex = -1;
-      loadEventIntoForm('new');
-      showToast('Started a blank event configuration.');
-    };
+async function boot() {
+  await fetchRoster();
+  eventsData = loadSavedEvents();
+  populateDropdowns();
+  const firstId = Object.keys(eventsData)[0] || 'new';
+  $('event-select').value = firstId;
+  loadEvent(firstId);
+  renderFaq();
+  applyLayoutView();
+}
 
-    el('ev-cap').oninput = updateCapacityPreview;
-    el('ev-method').onchange = () => renderLotteryChips(currentDraw);
-    el('btn-reroll').onclick = () => {
-      currentDraw = drawIds();
-      if (events[currentEventId]) events[currentEventId].draw = [...currentDraw];
-      renderLotteryChips(currentDraw, true);
-      setTimeout(() => renderLotteryChips(currentDraw, false), 520);
-      showToast('Lottery order shuffled for this event.');
-    };
-
-    el('btn-add-quota').onclick = () => {
-      const used = Array.from(el('quota-list').children, r => r.children[0].value);
-      const next = departments.find(d => !used.includes(d));
-      if (next) addQuotaRow(next, 10);
-      else showToast('Every department already has a quota rule.');
-    };
-    el('ev-policy').onchange = updateDeadlineState;
-
-    // Sequential Step Navigation
-    el('btn-step0-next').onclick = () => {
-      if (!el('ev-name').value.trim()) { showError('Enter an event name before continuing.'); return; }
-      goStep(1);
-    };
-    el('btn-step1-prev').onclick = () => goStep(0);
-    el('btn-step1-next').onclick = () => goStep(2);
-    el('btn-step2-prev').onclick = () => goStep(1);
-    el('btn-run-alloc').onclick = executeAllocation;
-    el('btn-step3-prev').onclick = () => goStep(2);
-    el('btn-step3-rerun').onclick = executeAllocation;
-
-    // Form Importer Tabs
-    document.querySelectorAll('.imp-tab').forEach(tab => {
-      tab.onclick = () => {
-        document.querySelectorAll('.imp-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.imp-pane').forEach(p => p.classList.remove('active'));
-        tab.classList.add('active');
-        el('imp-pane-' + tab.dataset.imp).classList.add('active');
-      };
-    });
-
-    const dz = el('drop-zone');
-    const fi = el('imp-file-input');
-    dz.onclick = () => fi.click();
-    dz.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } };
-    dz.ondragover = e => { e.preventDefault(); dz.classList.add('dragover'); };
-    dz.ondragleave = () => dz.classList.remove('dragover');
-    dz.ondrop = e => {
-      e.preventDefault();
-      dz.classList.remove('dragover');
-      const file = e.dataTransfer.files[0];
-      if (file) file.text().then(openImportPreview);
-    };
-    fi.onchange = () => {
-      const file = fi.files[0];
-      if (file) file.text().then(openImportPreview);
-      fi.value = '';
-    };
-
-    el('btn-imp-fetch').onclick = async () => {
-      let url = el('imp-url-input').value.trim();
-      if (!url) { showToast('Paste a published Google Sheet CSV URL first.'); return; }
-      const match = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      if (match && !url.includes('output=csv') && !url.includes('format=csv')) {
-        url = `https://docs.google.com/spreadsheets/d/${match[1]}/export?format=csv`;
-      }
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw Error('Could not fetch URL (check sheet sharing permissions).');
-        openImportPreview(await res.text());
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    el('btn-imp-parse-paste').onclick = () => openImportPreview(el('imp-paste-input').value);
-    el('imp-col-id').onchange = recomputeImportPreview;
-    el('imp-col-ts').onchange = recomputeImportPreview;
-    el('imp-sort-ts').onchange = recomputeImportPreview;
-    el('btn-imp-clear').onclick = () => el('imp-preview').classList.remove('show');
-
-    el('btn-imp-append').onclick = () => {
-      const existing = getCurrentQueueIds();
-      const seen = new Set(existing);
-      let added = 0;
-      for (const id of preparedImportIds) {
-        if (!seen.has(id)) { existing.push(id); seen.add(id); added++; }
-      }
-      setCurrentQueueIds(existing);
-      el('imp-preview').classList.remove('show');
-      showToast(`Appended ${added} new student(s) from form responses.`);
-    };
-
-    el('btn-imp-replace').onclick = () => {
-      setCurrentQueueIds([...preparedImportIds]);
-      el('imp-preview').classList.remove('show');
-      showToast(`Replaced queue with ${preparedImportIds.length} form applicant(s).`);
-    };
-
-    el('roster-search').oninput = () => { rosterPage = 1; renderRosterAndQueue(); };
-    el('roster-dept-filter').onchange = () => { rosterPage = 1; renderRosterAndQueue(); };
-    el('ev-ids-raw').oninput = renderRosterAndQueue;
-
-    el('btn-demo-af').onclick = () => {
-      setCurrentQueueIds(['B', 'A', 'C', 'D', 'E', 'F'].filter(id => id in roster));
-      showToast('Loaded A–F signup queue (B, A, C, D, E, F).');
-    };
-    el('btn-rand-20').onclick = () => {
-      const cur = getCurrentQueueIds();
-      const seen = new Set(cur);
-      const pool = drawIds().filter(id => !seen.has(id)).slice(0, 20);
-      setCurrentQueueIds([...cur, ...pool]);
-      showToast(`Added ${pool.length} random students to the queue.`);
-    };
-    el('btn-clear-queue').onclick = () => setCurrentQueueIds([]);
-
-    el('res-search').oninput = renderResultsTable;
-    el('res-filter').onchange = renderResultsTable;
-    el('btn-export-csv').onclick = () => {
-      if (!lastResult) return;
-      const lines = ['Rank,Student,Department,Score Breakdown,Outcome'];
-      lastResult.rows.forEach((r, i) => {
-        lines.push([i + 1, `"${r.name}"`, `"${r.department}"`, `"${r.reason}"`, `"${r.outcome}"`].join(','));
-      });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = (el('ev-name').value.trim() || 'allocation').replace(/\s+/g, '_').toLowerCase() + '_results.csv';
-      a.click();
-    };
-
-    el('faq-search').oninput = renderFaq;
-    document.querySelectorAll('.faq-cat-btn').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.faq-cat-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeFaqCat = btn.dataset.cat;
-        renderFaq();
-      };
-    });
-  }
-
-  /* =========================================================================
-     9. BOOTSTRAP UI
-  ========================================================================= */
-  async function boot() {
-    await initRoster();
-    loadStoredEvents();
-    populateSelects();
-    wireEvents();
-    const firstId = Object.keys(events)[0];
-    if (firstId) {
-      el('ev-select').value = firstId;
-      loadEventIntoForm(firstId);
-    }
-    renderFaq();
-    syncWindows();
-  }
-
-  window.addEventListener('load', boot);
-})();
+window.addEventListener('load', () => {
+  bindEvents();
+  boot();
+});
 </script>
 </body>
 </html>
